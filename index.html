@@ -8,21 +8,29 @@
 	html, body {
 		margin: 0;
 		padding: 0;
-		height: 100%;
+		min-height: 100%;
 		background: #131211;
 		color: #A09F95;
 		font: 13px/1.5 "Segoe UI", system-ui, sans-serif;
 	}
 	main {
-		max-width: 34rem;
+		max-width: 54rem;
 		margin: 0 auto;
-		padding: 2.5rem 1.25rem;
+		padding: 2.5rem 1.25rem 4rem;
 	}
 	h1 {
 		font-size: 1rem;
 		font-weight: 600;
 		color: #E4D5BF;
-		margin: 0 0 .75rem;
+		margin: 0 0 .5rem;
+	}
+	h2 {
+		font-size: .8rem;
+		font-weight: 600;
+		color: #E4D5BF;
+		margin: 2rem 0 .5rem;
+		letter-spacing: .06em;
+		text-transform: uppercase;
 	}
 	p {
 		margin: 0 0 .75rem;
@@ -30,28 +38,147 @@
 	code {
 		color: #D9B26A;
 	}
+	.hint {
+		font-size: 12px;
+		opacity: .7;
+	}
 	.stats {
 		margin-top: 1.5rem;
 		padding-top: 1rem;
 		border-top: 1px solid #A09F9522;
 		font-size: 12px;
 	}
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 13px;
+	}
+	th {
+		text-align: left;
+		font-weight: 600;
+		font-size: 11px;
+		letter-spacing: .05em;
+		text-transform: uppercase;
+		color: #A09F95;
+		opacity: .65;
+		padding: 0 10px 6px 0;
+		border-bottom: 1px solid #A09F9522;
+	}
+	td {
+		padding: 7px 10px 7px 0;
+		border-bottom: 1px solid #A09F9512;
+		vertical-align: middle;
+	}
+	tr:hover td {
+		background: #17161548;
+	}
+	.who {
+		color: #E4D5BF;
+		max-width: 18rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.key {
+		font-size: 11px;
+		opacity: .45;
+		font-variant-numeric: tabular-nums;
+	}
+	.mark {
+		width: 2.5rem;
+		text-align: center;
+		font-size: 17px;
+		line-height: 1;
+	}
+	.mark.good { color: #D9B26A; }
+	.mark.bad { color: #C97B70; }
+	.mark.none { color: #A09F95; opacity: .25; }
+	.comment {
+		color: #E4D5BF;
+		word-break: break-word;
+	}
+	.comment.empty {
+		opacity: .3;
+	}
+	.num {
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+		opacity: .6;
+		white-space: nowrap;
+	}
+	.empty-row td {
+		opacity: .45;
+		padding: 1rem 0;
+	}
+	button {
+		font: inherit;
+		color: #E4D5BF;
+		background: #17161548;
+		border: 1px solid #A09F9533;
+		border-radius: 3px;
+		padding: 3px 10px;
+		cursor: pointer;
+	}
+	button:hover {
+		border-color: #E4D5BF66;
+		background: #1C1B19;
+	}
 </style>
 </head>
 <body>
 <main>
-	<h1>Deadlock Player Notes &mdash; storage</h1>
-	<p>
-		This page is the local storage backend for the Deadlock Player Notes mod.
-		The game opens it inside its own embedded browser and talks to it through
-		the URL fragment. You are not meant to visit it by hand.
+	<h1>Deadlock Player Notes</h1>
+	<p class="hint">
+		Storage backend for the Deadlock Player Notes mod. The game opens this page
+		inside its own embedded browser and talks to it through the URL fragment.
+		You can also open it by hand to read everything that has been saved.
 	</p>
-	<p>
-		All notes stay in this browser profile on this computer, under
+	<p class="hint">
+		All notes live in this browser profile on this computer, under
 		<code>localStorage</code>. Nothing is uploaded and this page makes no
 		network requests.
 	</p>
-	<p class="stats" id="stats">Reading storage&hellip;</p>
+
+	<h2>Notes and marks</h2>
+	<table id="notes-table">
+		<thead>
+			<tr>
+				<th class="mark"></th>
+				<th>Player</th>
+				<th>Comment</th>
+				<th class="num">Seen</th>
+				<th class="num">Last</th>
+			</tr>
+		</thead>
+		<tbody id="notes-body">
+			<tr class="empty-row"><td colspan="5">Reading storage&hellip;</td></tr>
+		</tbody>
+	</table>
+
+	<h2>Players you have met</h2>
+	<p class="hint">
+		Everyone the mod has recorded while you were in a match. These carry the
+		diamond mark in game. This list is kept so you can see who you have run
+		into even when you left no note.
+	</p>
+	<table id="met-table">
+		<thead>
+			<tr>
+				<th>Player</th>
+				<th class="num">Times seen</th>
+				<th class="num">First</th>
+				<th class="num">Last</th>
+			</tr>
+		</thead>
+		<tbody id="met-body">
+			<tr class="empty-row"><td colspan="4">Reading storage&hellip;</td></tr>
+		</tbody>
+	</table>
+
+	<p class="stats">
+		<span id="stats">Reading storage&hellip;</span>
+		<span style="margin-left:1rem"><button id="refresh">Refresh</button></span>
+	</p>
 </main>
 <script>
 (function () {
@@ -147,6 +274,7 @@
 				all[id] = { r: reaction, n: comment, u: Date.now() };
 			}
 			write(NOTES_KEY, all);
+			render();
 			return { ok: true };
 		},
 
@@ -170,6 +298,7 @@
 			}
 			seen[id] = entry;
 			write(MET_KEY, seen);
+			render();
 			return { met: entry };
 		},
 
@@ -184,6 +313,7 @@
 			}
 			write(NOTES_KEY, incoming.notes || {});
 			write(MET_KEY, incoming.met || {});
+			render();
 			return { ok: true };
 		}
 	};
@@ -275,15 +405,148 @@
 		setTimeout(poll, 60);
 	}
 
-	function showStats() {
-		var element = document.getElementById('stats');
-		if (!element) {
-			return;
-		}
-		var noteCount = Object.keys(notes()).length;
-		var metCount = Object.keys(met()).length;
-		element.textContent = noteCount + ' notes, ' + metCount + ' players seen.';
+	// ------------------------------------------------------------- display
+
+	function escapeHtml(value) {
+		return String(value === undefined || value === null ? '' : value)
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;');
 	}
+
+	function pad(value) {
+		return value < 10 ? '0' + value : String(value);
+	}
+
+	function when(stamp) {
+		if (!stamp) {
+			return '&mdash;';
+		}
+		try {
+			var date = new Date(stamp);
+			return escapeHtml(date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) +
+				' ' + pad(date.getHours()) + ':' + pad(date.getMinutes()));
+		} catch (error) {
+			return '&mdash;';
+		}
+	}
+
+	function label(key, entry) {
+		if (entry && entry.name) {
+			return escapeHtml(entry.name);
+		}
+		var text = String(key || '');
+		if (text.indexOf('n:') === 0) {
+			return escapeHtml(text.substring(2));
+		}
+		return 'account ' + escapeHtml(text);
+	}
+
+	function markCell(reaction) {
+		if (reaction === 1) {
+			return '<span class="mark good" title="good">&#9786;</span>';
+		}
+		if (reaction === -1) {
+			return '<span class="mark bad" title="bad">&#9785;</span>';
+		}
+		return '<span class="mark none" title="no mark">&#9671;</span>';
+	}
+
+	function renderNotes() {
+		var body = document.getElementById('notes-body');
+		if (!body) {
+			return 0;
+		}
+		var all = notes();
+		var seen = met();
+		var keys = Object.keys(all);
+
+		keys.sort(function (a, b) {
+			var ua = all[a] && all[a].u ? all[a].u : 0;
+			var ub = all[b] && all[b].u ? all[b].u : 0;
+			return ub - ua;
+		});
+
+		if (!keys.length) {
+			body.innerHTML = '<tr class="empty-row"><td colspan="5">No notes yet. ' +
+				'Mark a player in the game to create one.</td></tr>';
+			return 0;
+		}
+
+		var html = [];
+		for (var i = 0; i < keys.length; i++) {
+			var key = keys[i];
+			var note = all[key] || {};
+			var entry = seen[key];
+			var comment = note.n ? String(note.n) : '';
+			html.push(
+				'<tr>' +
+				'<td class="mark">' + markCell(note.r) + '</td>' +
+				'<td><div class="who">' + label(key, entry) + '</div>' +
+				'<div class="key">' + escapeHtml(key) + '</div></td>' +
+				'<td class="comment' + (comment ? '' : ' empty') + '">' +
+				(comment ? escapeHtml(comment) : 'no comment') + '</td>' +
+				'<td class="num">' + (entry && entry.c ? entry.c : 0) + '</td>' +
+				'<td class="num">' + when(note.u) + '</td>' +
+				'</tr>'
+			);
+		}
+		body.innerHTML = html.join('');
+		return keys.length;
+	}
+
+	function renderMet() {
+		var body = document.getElementById('met-body');
+		if (!body) {
+			return 0;
+		}
+		var seen = met();
+		var keys = Object.keys(seen);
+
+		keys.sort(function (a, b) {
+			var la = seen[a] && seen[a].last ? seen[a].last : 0;
+			var lb = seen[b] && seen[b].last ? seen[b].last : 0;
+			return lb - la;
+		});
+
+		if (!keys.length) {
+			body.innerHTML = '<tr class="empty-row"><td colspan="4">Nobody recorded yet.</td></tr>';
+			return 0;
+		}
+
+		var html = [];
+		for (var i = 0; i < keys.length; i++) {
+			var key = keys[i];
+			var entry = seen[key] || {};
+			html.push(
+				'<tr>' +
+				'<td><div class="who">' + label(key, entry) + '</div>' +
+				'<div class="key">' + escapeHtml(key) + '</div></td>' +
+				'<td class="num">' + (entry.c || 0) + '</td>' +
+				'<td class="num">' + when(entry.first) + '</td>' +
+				'<td class="num">' + when(entry.last) + '</td>' +
+				'</tr>'
+			);
+		}
+		body.innerHTML = html.join('');
+		return keys.length;
+	}
+
+	function render() {
+		var noteCount = 0;
+		var metCount = 0;
+		try {
+			noteCount = renderNotes();
+			metCount = renderMet();
+		} catch (error) { }
+		var element = document.getElementById('stats');
+		if (element) {
+			element.textContent = noteCount + ' notes, ' + metCount + ' players seen.';
+		}
+	}
+
+	// ---------------------------------------------------------------- boot
 
 	try {
 		ensureMeta();
@@ -296,7 +559,13 @@
 		}
 	} catch (error) { }
 
-	showStats();
+	render();
+
+	var refresh = document.getElementById('refresh');
+	if (refresh) {
+		refresh.addEventListener('click', render);
+	}
+
 	poll();
 })();
 </script>
