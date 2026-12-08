@@ -190,11 +190,16 @@
 
 	// ------------------------------------------------------------ response
 
+	// Only one response may be in flight: chunked titles from two streams would
+	// interleave and the client would reassemble a corrupted payload.
+	var sending = false;
+
 	function flush() {
 		lastAt = Date.now();
-		if (!queue.length) {
+		if (sending || !queue.length) {
 			return;
 		}
+		sending = true;
 		var job = queue.shift();
 		var text = job.text;
 
@@ -203,6 +208,7 @@
 
 		function send() {
 			if (index >= total) {
+				sending = false;
 				setTimeout(flush, THROTTLE);
 				return;
 			}
