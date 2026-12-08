@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deadlock Player Notes</title>
+<style>
+	html, body {
+		margin: 0;
+		padding: 0;
+		height: 100%;
+		background: #131211;
+		color: #A09F95;
+		font: 13px/1.5 "Segoe UI", system-ui, sans-serif;
+	}
+	main {
+		max-width: 34rem;
+		margin: 0 auto;
+		padding: 2.5rem 1.25rem;
+	}
+	h1 {
+		font-size: 1rem;
+		font-weight: 600;
+		color: #E4D5BF;
+		margin: 0 0 .75rem;
+	}
+	p {
+		margin: 0 0 .75rem;
+	}
+	code {
+		color: #D9B26A;
+	}
+	.stats {
+		margin-top: 1.5rem;
+		padding-top: 1rem;
+		border-top: 1px solid #A09F9522;
+		font-size: 12px;
+	}
+</style>
+</head>
+<body>
+<main>
+	<h1>Deadlock Player Notes &mdash; storage</h1>
+	<p>
+		This page is the local storage backend for the Deadlock Player Notes mod.
+		The game opens it inside its own embedded browser and talks to it through
+		the URL fragment. You are not meant to visit it by hand.
+	</p>
+	<p>
+		All notes stay in this browser profile on this computer, under
+		<code>localStorage</code>. Nothing is uploaded and this page makes no
+		network requests.
+	</p>
+	<p class="stats" id="stats">Reading storage&hellip;</p>
+</main>
+<script>
+(function () {
+	'use strict';
+
+	var NOTES_KEY = 'dpn.v1.notes';
+	var MET_KEY = 'dpn.v1.met';
+	var META_KEY = 'dpn.v1.meta';
+
+	var CHUNK = 3200;
+	var THROTTLE = 250;
+
+	var lastTitle = '';
+	var lastAt = 0;
+	var queue = [];
+	var currentHash = '';
+
+	// ------------------------------------------------------------ storage
+
+	function read(key, fallback) {
+		try {
+			var raw = window.localStorage.getItem(key);
+			if (!raw) {
+				return fallback;
+			}
+			var value = JSON.parse(raw);
+			return value === null || value === undefined ? fallback : value;
+		} catch (error) {
+			return fallback;
+		}
+	}
+
+	function write(key, value) {
+		try {
+			window.localStorage.setItem(key, JSON.stringify(value));
+			return true;
+		} catch (error) {
+			return false;
+		}
+	}
+
+	function notes() {
+		return read(NOTES_KEY, {});
+	}
+
+	function met() {
+		return read(MET_KEY, {});
+	}
+
+	function ensureMeta() {
+		var meta = read(META_KEY, null);
+		if (!meta || meta.schema !== 1) {
+			write(META_KEY, { schema: 1, ver: '1.0.0' });
+		}
+	}
+
+	// ---------------------------------------------------------- operations
+
+	var operations = {
+		ping: function () {
+			return { ok: true, at: Date.now() };
+		},
+
+		get: function (args) {
+			var id = String(args.id || '');
+			if (!id) {
+				return null;
+			}
+			return {
+				note: notes()[id] || null,
+				met: met()[id] || null
+			};
+		},
+
+		set: function (args) {
+			var id = String(args.id || '');
+			if (!id) {
+				return null;
+			}
+			var all = notes();
+			var reaction = parseInt(args.r, 10);
+			if (reaction !== -1 && reaction !== 1) {
+				reaction = 0;
+			}
+			var comment = String(args.n === undefined || args.n === null ? '' : args.n);
+			if (comment.length > 50) {
+				comment = comment.substring(0, 50);
+			}
+
+			if (!reaction && !comment) {
+				delete all[id];
+			} else {
+				all[id] = { r: reaction, n: comment, u: Date.now() };
+			}
+			write(NOTES_KEY, all);
+			return { ok: true };
+		},
+
+		touch: function (args) {
+			var id = String(args.id || '');
+			if (!id) {
+				return null;
+			}
+			var seen = met();
+			var name = String(args.name || '').substring(0, 64);
+			var now = Date.now();
+			var entry = seen[id];
+			if (!entry) {
+				entry = { name: name, first: now, last: now, c: 1 };
+			} else {
+				entry.last = now;
+				entry.c = (entry.c || 0) + 1;
+				if (name) {
+					entry.name = name;
+				}
+			}
+			seen[id] = entry;
+			write(MET_KEY, seen);
+			return { met: entry };
+		},
+
+		all: function () {
+			return { notes: notes(), met: met() };
+		},
+
+		replaceAll: function (args) {
+			var incoming = args.data;
+			if (!incoming || typeof incoming !== 'object') {
+				return null;
+			}
+			write(NOTES_KEY, incoming.notes || {});
+			write(MET_KEY, incoming.met || {});
+			return { ok: true };
+		}
+	};
+
+	// ------------------------------------------------------------ response
+
+	function flush() {
+		lastAt = Date.now();
+		if (!queue.length) {
+			return;
+		}
+		var job = queue.shift();
+		var text = job.text;
+
+		var total = Math.max(1, Math.ceil(text.length / CHUNK));
+		var index = 0;
+
+		function send() {
+			if (index >= total) {
+				setTimeout(flush, THROTTLE);
+				return;
+			}
+			var part = text.substr(index * CHUNK, CHUNK);
+			var title = 'DPN|' + job.id + '|' + job.status + '|' + index + '|' + total + '|' + part;
+			if (title !== lastTitle) {
+				lastTitle = title;
+				document.title = title;
+			}
+			index += 1;
+			setTimeout(send, THROTTLE);
+		}
+
+		send();
+	}
+
+	function respond(id, status, value) {
+		var text = '';
+		try {
+			text = encodeURIComponent(JSON.stringify(value));
+		} catch (error) {
+			text = '';
+			status = 'err';
+		}
+		queue.push({ id: id, status: status, text: text });
+		if (Date.now() - lastAt >= THROTTLE) {
+			flush();
+		}
+	}
+
+	// -------------------------------------------------------------- intake
+
+	function handle(raw) {
+		var id = '';
+		try {
+			var cut = raw.indexOf('|');
+			if (cut < 0) {
+				return;
+			}
+			id = raw.substring(0, cut);
+			var body = JSON.parse(decodeURIComponent(raw.substring(cut + 1)));
+			var op = operations[body.op];
+			if (typeof op !== 'function') {
+				respond(id, 'err', null);
+				return;
+			}
+			respond(id, 'ok', op(body.a || {}));
+		} catch (error) {
+			respond(id || '0', 'err', null);
+		}
+	}
+
+	function poll() {
+		var raw = '';
+		try {
+			raw = window.location.hash ? window.location.hash.substring(1) : '';
+		} catch (error) {
+			raw = '';
+		}
+		if (raw && raw !== currentHash) {
+			currentHash = raw;
+			handle(raw);
+		}
+		setTimeout(poll, 60);
+	}
+
+	function showStats() {
+		var element = document.getElementById('stats');
+		if (!element) {
+			return;
+		}
+		var noteCount = Object.keys(notes()).length;
+		var metCount = Object.keys(met()).length;
+		element.textContent = noteCount + ' notes, ' + metCount + ' players seen.';
+	}
+
+	try {
+		ensureMeta();
+	} catch (error) { }
+
+	try {
+		if (window.location.hash && window.location.hash.length > 1) {
+			currentHash = window.location.hash.substring(1);
+			handle(currentHash);
+		}
+	} catch (error) { }
+
+	showStats();
+	poll();
+})();
+</script>
+</body>
+</html>
