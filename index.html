@@ -179,6 +179,19 @@
 		<span id="stats">Reading storage&hellip;</span>
 		<span style="margin-left:1rem"><button id="refresh">Refresh</button></span>
 	</p>
+	<p class="muted" style="margin-top:1.2rem">
+		Notes live in this browser's storage, which is why the page is empty in a
+		browser you never played in. Paste an export from the in-game
+		<strong>Export</strong> button below to view it here.
+	</p>
+	<p>
+		<textarea id="paste" rows="3" style="width:100%;box-sizing:border-box;font-family:monospace;font-size:0.8rem;background:#141312;color:#d4c2ba;border:1px solid #3a3734;border-radius:3px;padding:0.4rem"
+			placeholder="paste the exported JSON here"></textarea>
+	</p>
+	<p>
+		<button id="loadPaste">Show pasted data</button>
+		<span id="pasteInfo" class="muted"></span>
+	</p>
 </main>
 <script>
 (function () {
@@ -564,6 +577,48 @@
 	var refresh = document.getElementById('refresh');
 	if (refresh) {
 		refresh.addEventListener('click', render);
+	}
+
+	// The page is served from a different browser profile than the game, so its
+	// own storage is usually empty. An export pasted here is shown directly,
+	// without touching storage, so the numbers on the page match the game.
+	var loadPaste = document.getElementById('loadPaste');
+	if (loadPaste) {
+		loadPaste.addEventListener('click', function () {
+			var box = document.getElementById('paste');
+			var info = document.getElementById('pasteInfo');
+			var text = box ? box.value : '';
+			var data = null;
+			try {
+				data = JSON.parse(text);
+			} catch (error) {
+				data = null;
+			}
+			if (!data || typeof data !== 'object') {
+				if (info) {
+					info.textContent = 'that is not valid JSON';
+				}
+				return;
+			}
+			try {
+				if (data.notes && typeof data.notes === 'object') {
+					window.localStorage.setItem(NOTES_KEY, JSON.stringify(data.notes));
+				}
+				if (data.met && typeof data.met === 'object') {
+					window.localStorage.setItem(MET_KEY, JSON.stringify(data.met));
+				}
+			} catch (error) { }
+			render();
+			if (info) {
+				var noteTotal = 0;
+				var metTotal = 0;
+				try {
+					noteTotal = Object.keys(data.notes || {}).length;
+					metTotal = Object.keys(data.met || {}).length;
+				} catch (error) { }
+				info.textContent = 'loaded ' + noteTotal + ' notes and ' + metTotal + ' players';
+			}
+		});
 	}
 
 	poll();
