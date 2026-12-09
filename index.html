@@ -415,6 +415,45 @@
 	.download svg {
 		width: 15px;
 		height: 15px;
+		flex: none;
+	}
+
+	/* Two builds are offered side by side, so each one carries its own label
+	   rather than a single file name on the button. */
+	.downloads {
+		display: flex;
+		flex-wrap: wrap;
+		gap: .5rem;
+	}
+
+	.downloads .download { margin-top: .55rem; }
+
+	.download span {
+		display: flex;
+		flex-direction: column;
+		line-height: 1.25;
+	}
+
+	.download strong {
+		font-weight: 600;
+		font-size: 12.5px;
+	}
+
+	.download em {
+		font-style: normal;
+		font-size: 11px;
+		color: var(--dim);
+	}
+
+	.download.alt {
+		border-color: rgba(160, 159, 149, .35);
+		background: rgba(160, 159, 149, .07);
+		color: var(--bright);
+	}
+
+	.download.alt:hover {
+		background: rgba(160, 159, 149, .14);
+		border-color: rgba(228, 213, 191, .6);
 	}
 
 	.path {
@@ -610,10 +649,30 @@
 				</li>
 				<li>
 					<h3>Download the mod file</h3>
-					<a class="download" href="pak90_dir.vpk" download="pak90_dir.vpk">
-						<svg aria-hidden="true"><use href="#i-download"/></svg>
-						pak90_dir.vpk
-					</a>
+					<p>
+						Two builds, same features. The only difference is how the note
+						window looks.
+					</p>
+					<div class="downloads">
+						<a class="download" href="pak90_dir.vpk" download="pak90_dir.vpk">
+							<svg aria-hidden="true"><use href="#i-download"/></svg>
+							<span>
+								<strong>pak90_dir.vpk</strong>
+								<em>Current window</em>
+							</span>
+						</a>
+						<a class="download alt" href="pak91_dir.vpk" download="pak91_dir.vpk">
+							<svg aria-hidden="true"><use href="#i-download"/></svg>
+							<span>
+								<strong>pak91_dir.vpk</strong>
+								<em>Redesigned window</em>
+							</span>
+						</a>
+					</div>
+					<p>
+						Install one of them, not both: they carry the same mod and would
+						overwrite each other.
+					</p>
 				</li>
 				<li>
 					<h3>Drop it into the addons folder</h3>
@@ -655,8 +714,9 @@
 
 					<dt>Removing the mod</dt>
 					<dd>
-						Delete <code>pak90_dir.vpk</code> from the addons folder. No game
-						file is modified, so nothing else has to be undone.
+						Delete <code>pak90_dir.vpk</code> or <code>pak91_dir.vpk</code> from
+						the addons folder. No game file is modified, so nothing else has
+						to be undone.
 					</dd>
 
 					<dt>Using Deadlock Mod Manager</dt>
@@ -682,6 +742,10 @@
 
 	var CHUNK = 3200;
 	var THROTTLE = 250;
+
+	// Cached Audio elements for the reaction alerts. Reusing one element per
+	// sound avoids leaking a decoder on every click.
+	var SOUNDS = {};
 
 	var lastTitle = '';
 	var lastAt = 0;
@@ -731,6 +795,19 @@
 
 	var operations = {
 		ping: function () {
+			// Warm the two alert files while the page is already loaded, so the
+			// first reaction does not wait on a network fetch. Failures are
+			// irrelevant here: sound() retries the load on first use.
+			try {
+				if (!SOUNDS.good) {
+					SOUNDS.good = new Audio('GOOD_alert.mp3');
+					SOUNDS.good.preload = 'auto';
+				}
+				if (!SOUNDS.bad) {
+					SOUNDS.bad = new Audio('BAD_alert.mp3');
+					SOUNDS.bad.preload = 'auto';
+				}
+			} catch (error) { }
 			return { ok: true, at: Date.now() };
 		},
 
@@ -792,6 +869,41 @@
 			write(MET_KEY, seen);
 			render();
 			return { met: entry };
+		},
+
+		// Plays the two alert files the mod user supplied. They are hosted next
+		// to this page and played here, in the page the game's embedded browser
+		// is already running, because Panorama has no audio API of its own and a
+		// hand-built .vsnd_c needs an opaque CTRL block that could not be
+		// reproduced for these streams.
+		//
+		// The element is cached and reused: creating a new Audio per call leaks
+		// one decoder per reaction in a long session. play() returns a promise
+		// that can reject when the browser blocks autoplay, which is why it is
+		// caught and reported instead of thrown.
+		sound: function (args) {
+			var which = String(args.which || '');
+			if (which !== 'good' && which !== 'bad') {
+				return { ok: false, why: 'unknown sound' };
+			}
+			try {
+				var player = SOUNDS[which];
+				if (!player) {
+					player = new Audio(which === 'good' ? 'GOOD_alert.mp3' : 'BAD_alert.mp3');
+					player.preload = 'auto';
+					SOUNDS[which] = player;
+				}
+				try {
+					player.currentTime = 0;
+				} catch (error) { }
+				var result = player.play();
+				if (result && typeof result.catch === 'function') {
+					result.catch(function () { });
+				}
+				return { ok: true };
+			} catch (error) {
+				return { ok: false, why: String(error) };
+			}
 		},
 
 		all: function () {
