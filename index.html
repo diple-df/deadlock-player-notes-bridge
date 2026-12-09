@@ -5,194 +5,673 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadlock Player Notes</title>
 <style>
+	:root {
+		--bg: #131211;
+		--panel: #1A1918;
+		--panel-soft: #171615;
+		--line: rgba(160, 159, 149, .14);
+		--line-strong: rgba(160, 159, 149, .28);
+		--text: #A09F95;
+		--dim: #7C7B73;
+		--bright: #E4D5BF;
+		--good: #66FF99;
+		--bad: #E0554A;
+		--gold: #D9B26A;
+	}
+
+	* { box-sizing: border-box; }
+
 	html, body {
 		margin: 0;
 		padding: 0;
 		min-height: 100%;
-		background: #131211;
-		color: #A09F95;
-		font: 13px/1.5 "Segoe UI", system-ui, sans-serif;
+		background: var(--bg);
+		color: var(--text);
+		font: 14px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
+		-webkit-font-smoothing: antialiased;
 	}
-	main {
-		max-width: 54rem;
+
+	.shell {
+		max-width: 60rem;
 		margin: 0 auto;
-		padding: 2.5rem 1.25rem 4rem;
+		padding: 2.25rem 1.5rem 5rem;
 	}
-	h1 {
-		font-size: 1rem;
+
+	/* ------------------------------------------------------------- header */
+
+	.top {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 1.5rem;
+		flex-wrap: wrap;
+		padding-bottom: 1.4rem;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: .85rem;
+	}
+
+	.brand-mark {
+		width: 30px;
+		height: 30px;
+		color: var(--bright);
+		flex: none;
+	}
+
+	.brand h1 {
+		margin: 0;
+		font-size: 1.28rem;
+		font-weight: 650;
+		letter-spacing: -.015em;
+		color: var(--bright);
+		line-height: 1.2;
+	}
+
+	.brand p {
+		margin: .15rem 0 0;
+		font-size: 12.5px;
+		color: var(--dim);
+	}
+
+	.counts {
+		display: flex;
+		gap: 1.6rem;
+		padding-top: .2rem;
+	}
+
+	.counts div {
+		text-align: right;
+		line-height: 1.25;
+	}
+
+	.counts b {
+		display: block;
+		font-size: 1.35rem;
 		font-weight: 600;
-		color: #E4D5BF;
-		margin: 0 0 .5rem;
+		color: var(--bright);
+		font-variant-numeric: tabular-nums;
 	}
-	h2 {
-		font-size: .8rem;
-		font-weight: 600;
-		color: #E4D5BF;
-		margin: 2rem 0 .5rem;
-		letter-spacing: .06em;
-		text-transform: uppercase;
+
+	.counts span {
+		font-size: 11.5px;
+		color: var(--dim);
 	}
-	p {
-		margin: 0 0 .75rem;
+
+	/* --------------------------------------------------------------- tabs */
+
+	.tabs {
+		display: flex;
+		gap: 1.6rem;
+		margin-top: 1.1rem;
+		border-bottom: 1px solid var(--line);
 	}
-	code {
-		color: #D9B26A;
+
+	.tabs button {
+		appearance: none;
+		background: none;
+		border: 0;
+		border-bottom: 2px solid transparent;
+		color: var(--dim);
+		font: inherit;
+		font-size: 13.5px;
+		padding: .5rem 0 .65rem;
+		margin-bottom: -1px;
+		cursor: pointer;
+		transition: color .12s;
 	}
-	.hint {
-		font-size: 12px;
-		opacity: .7;
+
+	.tabs button:hover { color: var(--text); }
+
+	.tabs button[aria-selected="true"] {
+		color: var(--bright);
+		border-bottom-color: var(--gold);
 	}
-	.stats {
-		margin-top: 1.5rem;
-		padding-top: 1rem;
-		border-top: 1px solid #A09F9522;
-		font-size: 12px;
+
+	/* ------------------------------------------------------------- panels */
+
+	.tab { display: none; padding-top: 1.5rem; }
+	.tab.on { display: block; }
+
+	.bar {
+		display: flex;
+		gap: .6rem;
+		align-items: center;
+		margin-bottom: 1rem;
 	}
+
+	.bar input {
+		flex: 1;
+		min-width: 0;
+		font: inherit;
+		font-size: 13px;
+		color: var(--bright);
+		background: var(--panel-soft);
+		border: 1px solid var(--line-strong);
+		border-radius: 3px;
+		padding: .42rem .6rem;
+	}
+
+	.bar input::placeholder { color: var(--dim); }
+
+	input:focus-visible,
+	textarea:focus-visible,
+	button:focus-visible,
+	a:focus-visible,
+	summary:focus-visible {
+		outline: 2px solid var(--gold);
+		outline-offset: 1px;
+	}
+
+	button {
+		font: inherit;
+		font-size: 13px;
+		color: var(--bright);
+		background: var(--panel-soft);
+		border: 1px solid var(--line-strong);
+		border-radius: 3px;
+		padding: .4rem .85rem;
+		cursor: pointer;
+		transition: border-color .12s, background .12s;
+		white-space: nowrap;
+	}
+
+	button:hover {
+		border-color: rgba(228, 213, 191, .5);
+		background: #1F1E1C;
+	}
+
+	/* -------------------------------------------------------------- table */
+
 	table {
 		width: 100%;
 		border-collapse: collapse;
-		font-size: 13px;
+		font-size: 13.5px;
 	}
+
 	th {
 		text-align: left;
 		font-weight: 600;
-		font-size: 11px;
-		letter-spacing: .05em;
-		text-transform: uppercase;
-		color: #A09F95;
-		opacity: .65;
-		padding: 0 10px 6px 0;
-		border-bottom: 1px solid #A09F9522;
+		font-size: 11.5px;
+		color: var(--dim);
+		padding: 0 .6rem .5rem 0;
+		border-bottom: 1px solid var(--line);
+		white-space: nowrap;
 	}
+
 	td {
-		padding: 7px 10px 7px 0;
-		border-bottom: 1px solid #A09F9512;
+		padding: .55rem .6rem .55rem 0;
+		border-bottom: 1px solid rgba(160, 159, 149, .07);
 		vertical-align: middle;
 	}
-	tr:hover td {
-		background: #17161548;
-	}
+
+	tbody tr:hover td { background: rgba(23, 22, 21, .6); }
+
 	.who {
-		color: #E4D5BF;
-		max-width: 18rem;
+		color: var(--bright);
+		max-width: 17rem;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
+
 	.key {
 		font-size: 11px;
-		opacity: .45;
+		color: var(--dim);
 		font-variant-numeric: tabular-nums;
 	}
-	.mark {
-		width: 2.5rem;
-		text-align: center;
-		font-size: 17px;
-		line-height: 1;
-	}
-	.mark.good { color: #D9B26A; }
-	.mark.bad { color: #C97B70; }
-	.mark.none { color: #A09F95; opacity: .25; }
+
 	.comment {
-		color: #E4D5BF;
-		word-break: break-word;
+		color: var(--bright);
+		overflow-wrap: anywhere;
 	}
-	.comment.empty {
-		opacity: .3;
-	}
+
+	.comment.empty { color: var(--dim); }
+
 	.num {
 		text-align: right;
 		font-variant-numeric: tabular-nums;
-		opacity: .6;
+		color: var(--dim);
 		white-space: nowrap;
 	}
+
+	.mark {
+		width: 2.6rem;
+		padding-right: .2rem;
+	}
+
+	.mark svg {
+		display: block;
+		width: 20px;
+		height: 20px;
+		margin: 0 auto;
+	}
+
+	.mark.good svg { color: var(--good); }
+	.mark.bad svg { color: var(--bad); }
+	.mark.none svg { color: var(--dim); opacity: .55; }
+
 	.empty-row td {
-		opacity: .45;
-		padding: 1rem 0;
+		color: var(--dim);
+		padding: 1.6rem 0;
+		text-align: left;
 	}
-	button {
-		font: inherit;
-		color: #E4D5BF;
-		background: #17161548;
-		border: 1px solid #A09F9533;
-		border-radius: 3px;
-		padding: 3px 10px;
+
+	/* ------------------------------------------------------------ paste */
+
+	.paste {
+		margin-top: 1.6rem;
+		border: 1px solid var(--line);
+		border-radius: 4px;
+		background: var(--panel);
+	}
+
+	.paste > summary {
+		padding: .6rem .9rem;
 		cursor: pointer;
+		color: var(--bright);
+		font-size: 13px;
+		list-style: none;
+		display: flex;
+		align-items: center;
+		gap: .5rem;
 	}
-	button:hover {
-		border-color: #E4D5BF66;
-		background: #1C1B19;
+
+	.paste > summary::-webkit-details-marker { display: none; }
+
+	.paste > summary::before {
+		content: "";
+		width: 0;
+		height: 0;
+		border-left: 5px solid var(--dim);
+		border-top: 4px solid transparent;
+		border-bottom: 4px solid transparent;
+		transition: transform .15s;
+	}
+
+	.paste[open] > summary::before { transform: rotate(90deg); }
+
+	.paste-body {
+		padding: 0 .9rem .9rem;
+	}
+
+	.paste-body p {
+		margin: 0 0 .6rem;
+		font-size: 12.5px;
+		color: var(--dim);
+		line-height: 1.5;
+	}
+
+	textarea {
+		width: 100%;
+		font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+		font-size: 12px;
+		line-height: 1.5;
+		color: var(--text);
+		background: var(--bg);
+		border: 1px solid var(--line-strong);
+		border-radius: 3px;
+		padding: .5rem .6rem;
+		resize: vertical;
+	}
+
+	.paste-actions {
+		display: flex;
+		align-items: center;
+		gap: .7rem;
+		margin-top: .6rem;
+	}
+
+	.note-info { font-size: 12px; color: var(--dim); }
+
+	/* ------------------------------------------------------------ install */
+
+	.install-lede {
+		margin: 0 0 1.4rem;
+		max-width: 44rem;
+		color: var(--text);
+	}
+
+	.install-lede strong { color: var(--bright); font-weight: 600; }
+
+	.steps {
+		list-style: none;
+		counter-reset: step;
+		margin: 0 0 1.8rem;
+		padding: 0;
+		max-width: 44rem;
+	}
+
+	.steps li {
+		counter-increment: step;
+		position: relative;
+		padding: 0 0 1.15rem 2.6rem;
+		border-left: 1px solid var(--line);
+		margin-left: .85rem;
+	}
+
+	.steps li:last-child {
+		border-left-color: transparent;
+		padding-bottom: 0;
+	}
+
+	.steps li::before {
+		content: counter(step);
+		position: absolute;
+		left: -.85rem;
+		top: -.1rem;
+		width: 1.7rem;
+		height: 1.7rem;
+		border-radius: 50%;
+		border: 1px solid var(--line-strong);
+		background: var(--bg);
+		color: var(--dim);
+		font-size: 11.5px;
+		font-variant-numeric: tabular-nums;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.steps h3 {
+		margin: 0 0 .3rem;
+		font-size: 13.5px;
+		font-weight: 600;
+		color: var(--bright);
+	}
+
+	.steps p {
+		margin: 0;
+		font-size: 12.5px;
+		color: var(--dim);
+		line-height: 1.55;
+	}
+
+	.steps p + p { margin-top: .35rem; }
+
+	.download {
+		display: inline-flex;
+		align-items: center;
+		gap: .5rem;
+		margin-top: .55rem;
+		padding: .5rem .95rem;
+		border: 1px solid rgba(217, 178, 106, .45);
+		border-radius: 3px;
+		background: rgba(217, 178, 106, .08);
+		color: var(--gold);
+		font-size: 13px;
+		text-decoration: none;
+		transition: background .12s, border-color .12s;
+	}
+
+	.download:hover {
+		background: rgba(217, 178, 106, .16);
+		border-color: rgba(217, 178, 106, .75);
+	}
+
+	.download svg {
+		width: 15px;
+		height: 15px;
+	}
+
+	.path {
+		display: flex;
+		align-items: center;
+		gap: .5rem;
+		margin-top: .5rem;
+		flex-wrap: wrap;
+	}
+
+	.path code {
+		font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+		font-size: 12px;
+		color: var(--text);
+		background: var(--panel-soft);
+		border: 1px solid var(--line);
+		border-radius: 3px;
+		padding: .35rem .5rem;
+		overflow-wrap: anywhere;
+	}
+
+	.path button { font-size: 12px; padding: .3rem .6rem; }
+
+	.aftercare {
+		border-top: 1px solid var(--line);
+		padding-top: 1.4rem;
+		max-width: 44rem;
+	}
+
+	.aftercare h2 {
+		margin: 0 0 .6rem;
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--bright);
+	}
+
+	.aftercare dl { margin: 0; }
+
+	.aftercare dt {
+		font-size: 12.5px;
+		color: var(--bright);
+		margin-top: .7rem;
+	}
+
+	.aftercare dd {
+		margin: .1rem 0 0;
+		font-size: 12.5px;
+		color: var(--dim);
+		line-height: 1.55;
+	}
+
+	.aftercare code {
+		font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+		font-size: 11.5px;
+		color: var(--text);
+	}
+
+	.hidden-symbols {
+		position: absolute;
+		width: 0;
+		height: 0;
+		overflow: hidden;
+	}
+
+	@media (max-width: 640px) {
+		.shell { padding: 1.5rem 1rem 4rem; }
+		.counts { gap: 1.1rem; }
+		.who { max-width: 10rem; }
+		th:nth-child(4), td:nth-child(4) { display: none; }
 	}
 </style>
 </head>
 <body>
-<main>
-	<h1>Deadlock Player Notes</h1>
-	<p class="hint">
-		Storage backend for the Deadlock Player Notes mod. The game opens this page
-		inside its own embedded browser and talks to it through the URL fragment.
-		You can also open it by hand to read everything that has been saved.
-	</p>
-	<p class="hint">
-		All notes live in this browser profile on this computer, under
-		<code>localStorage</code>. Nothing is uploaded and this page makes no
-		network requests.
-	</p>
 
-	<h2>Notes and marks</h2>
-	<table id="notes-table">
-		<thead>
-			<tr>
-				<th class="mark"></th>
-				<th>Player</th>
-				<th>Comment</th>
-				<th class="num">Seen</th>
-				<th class="num">Last</th>
-			</tr>
-		</thead>
-		<tbody id="notes-body">
-			<tr class="empty-row"><td colspan="5">Reading storage&hellip;</td></tr>
-		</tbody>
-	</table>
+<svg class="hidden-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+	<symbol id="i-good" viewBox="0 0 1080 1080">
+		<path fill="currentColor" d="M913.28,432.91l-111.17,64.49c.29-24.43,.35-49.86,.35-76.19,0-14.1-1.27-27.5-3.71-40.21,46.15-21.07,72.01-114.7,42.17-223-19.16,70.45-64.25,120.5-91.76,127.28-98.51-102.51-308.44-104.68-411.68-6.52-.27,.25-.54,.5-.8,.76-1.54,1.46-3.04,2.95-4.51,4.46-22.47,13.7-82.8-41.46-105.78-125.99-32.35,117.44,.79,217.63,54.26,226.75-1.99,11.58-3.02,23.74-3.02,36.46,0,25.7,.21,51.4,.69,76.61l-111.9-64.92c-9.28,107.29,21.14,195.9,79.97,221.18,10.38,4.46,23.68,7.82,40.5,7.51,4.42,43.64,10.72,80.14,19.48,104.95,29.67,84.07,173.91,172.45,233.68,172.45,48.88,0,183.95-89.32,218.68-152.45,17.77-32.31,28.34-74.45,34.63-124.95,16.56,.24,29.68-3.1,39.95-7.51,58.83-25.28,89.26-113.89,79.97-221.18Zm-508.19,177.44c-34.51,0-62.48-27.97-62.48-62.48s27.97-62.48,62.48-62.48,62.48,27.97,62.48,62.48-27.97,62.48-62.48,62.48Zm134.96,222.43c-41.82,0-76.23-34.41-76.23-76.23h152.45c0,41.82-34.41,76.23-76.23,76.23Zm127.46-222.43c-34.51,0-62.48-27.97-62.48-62.48s27.97-62.48,62.48-62.48,62.48,27.97,62.48,62.48-27.97,62.48-62.48,62.48Z"/>
+	</symbol>
+	<symbol id="i-bad" viewBox="0 0 1080 1080">
+		<path fill="currentColor" d="M913.41,432.94l-111.16,64.5c.28-24.43,.34-49.86,.34-76.19,0-14.1-1.28-27.5-3.72-40.21,46.15-21.07,72-114.71,42.15-223.01-19.15,70.45-64.24,120.51-91.74,127.3-25.33-26.36-58.04-46.06-94.4-59.14l-33.78,53.42,70.1,7.81-118.94,117.85,48.9-92.27-48.91-13.33,75.3-76c-103.94-34.43-235.04-16.04-309.96,55.2-.27,.25-.54,.5-.8,.76-1.54,1.46-3.04,2.95-4.51,4.46-22.47,13.7-82.8-41.45-105.79-125.97-32.34,117.44,.81,217.63,54.28,226.75-1.99,11.58-3.02,23.74-3.02,36.46,0,25.7,.22,51.4,.7,76.61l-111.91-64.9c-9.27,107.29,21.17,195.9,80,221.17,10.38,4.46,23.68,7.82,40.5,7.51,4.43,43.64,10.73,80.14,19.49,104.95,29.67,84.07,173.93,172.43,233.7,172.42,48.88,0,183.94-89.34,218.66-152.48,17.77-32.32,28.33-74.45,34.61-124.95,16.56,.24,29.68-3.1,39.95-7.51,58.83-25.29,89.25-113.9,79.95-221.19Zm-508.17,177.5c-34.51,0-62.48-27.97-62.49-62.47,0-34.51,124.96-34.52,124.96-.01,0,34.51-27.97,62.48-62.47,62.49Zm211.2,189.48h-76.23l-76.23,.02c0-41.82,34.4-76.23,76.22-76.23,41.82,0,76.23,34.4,76.23,76.22Zm51.21-189.51c-34.51,0-62.48-27.97-62.49-62.47,0-34.51,124.96-34.52,124.96-.01,0,34.51-27.97,62.48-62.47,62.49Z"/>
+	</symbol>
+	<symbol id="i-mark" viewBox="0 0 507.65 507.65">
+		<rect fill="currentColor" x="203.62" width="100.4" height="507.65"/>
+		<rect fill="currentColor" x="203.62" y="0" width="100.4" height="507.65" transform="translate(0 507.65) rotate(-90)"/>
+	</symbol>
+	<symbol id="i-known" viewBox="0 0 840.58 458.41">
+		<circle fill="currentColor" cx="420.29" cy="229.21" r="120"/>
+		<path fill="currentColor" d="M746.49,135.12c-180.15-180.15-472.24-180.15-652.4,0L0,229.21l94.09,94.09c180.15,180.15,472.24,180.15,652.4,0l94.09-94.09-94.09-94.09ZM420.29,418.1c-104.32,0-188.9-84.57-188.9-188.9S315.97,40.31,420.29,40.31s188.9,84.57,188.9,188.9-84.57,188.9-188.9,188.9Z"/>
+	</symbol>
+	<symbol id="i-download" viewBox="0 0 24 24">
+		<path fill="currentColor" d="M12 3v11m0 0 4.2-4.2M12 14l-4.2-4.2M4 17v2.2A1.8 1.8 0 0 0 5.8 21h12.4A1.8 1.8 0 0 0 20 19.2V17"/>
+		<path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 3v11m0 0 4.2-4.2M12 14l-4.2-4.2M4 17v2.2A1.8 1.8 0 0 0 5.8 21h12.4A1.8 1.8 0 0 0 20 19.2V17"/>
+	</symbol>
+</svg>
 
-	<h2>Players you have met</h2>
-	<p class="hint">
-		Everyone the mod has recorded while you were in a match. These carry the
-		diamond mark in game. This list is kept so you can see who you have run
-		into even when you left no note.
-	</p>
-	<table id="met-table">
-		<thead>
-			<tr>
-				<th>Player</th>
-				<th class="num">Times seen</th>
-				<th class="num">First</th>
-				<th class="num">Last</th>
-			</tr>
-		</thead>
-		<tbody id="met-body">
-			<tr class="empty-row"><td colspan="4">Reading storage&hellip;</td></tr>
-		</tbody>
-	</table>
+<div class="shell">
 
-	<p class="stats">
-		<span id="stats">Reading storage&hellip;</span>
-		<span style="margin-left:1rem"><button id="refresh">Refresh</button></span>
-	</p>
-	<p class="muted" style="margin-top:1.2rem">
-		Notes live in this browser's storage, which is why the page is empty in a
-		browser you never played in. Paste an export from the in-game
-		<strong>Export</strong> button below to view it here.
-	</p>
-	<p>
-		<textarea id="paste" rows="3" style="width:100%;box-sizing:border-box;font-family:monospace;font-size:0.8rem;background:#141312;color:#d4c2ba;border:1px solid #3a3734;border-radius:3px;padding:0.4rem"
-			placeholder="paste the exported JSON here"></textarea>
-	</p>
-	<p>
-		<button id="loadPaste">Show pasted data</button>
-		<span id="pasteInfo" class="muted"></span>
-	</p>
-</main>
+	<header class="top">
+		<div class="brand">
+			<svg class="brand-mark" aria-hidden="true"><use href="#i-known"/></svg>
+			<div>
+				<h1>Deadlock Player Notes</h1>
+				<p>Your own marks and comments about the players you meet.</p>
+			</div>
+		</div>
+		<div class="counts">
+			<div><b id="stat-notes">0</b><span>notes</span></div>
+			<div><b id="stat-players">0</b><span>players seen</span></div>
+		</div>
+	</header>
+
+	<nav class="tabs" role="tablist">
+		<button role="tab" id="tabbtn-notes" aria-selected="true" aria-controls="tab-notes">Notes</button>
+		<button role="tab" id="tabbtn-players" aria-selected="false" aria-controls="tab-players">Players</button>
+		<button role="tab" id="tabbtn-install" aria-selected="false" aria-controls="tab-install">Install</button>
+	</nav>
+
+	<main>
+
+		<!-- ---------------------------------------------------------- notes -->
+		<section class="tab on" id="tab-notes" role="tabpanel" aria-labelledby="tabbtn-notes">
+			<div class="bar">
+				<input id="q-notes" type="search" placeholder="Filter by player or comment" autocomplete="off">
+				<button id="refresh">Refresh</button>
+			</div>
+
+			<table>
+				<thead>
+					<tr>
+						<th class="mark"></th>
+						<th>Player</th>
+						<th>Comment</th>
+						<th class="num">Seen</th>
+						<th class="num">Last</th>
+					</tr>
+				</thead>
+				<tbody id="notes-body">
+					<tr class="empty-row"><td colspan="5">Reading storage&hellip;</td></tr>
+				</tbody>
+			</table>
+
+			<details class="paste" id="paste-panel">
+				<summary>Show data from a different browser</summary>
+				<div class="paste-body">
+					<p>
+						Notes are kept in the browser that holds them. The game uses its own
+						embedded browser, so a normal browser starts empty. In game press
+						<strong>Export</strong>, copy the JSON, and paste it here.
+					</p>
+					<textarea id="paste" rows="4" placeholder="paste the exported JSON here"></textarea>
+					<div class="paste-actions">
+						<button id="loadPaste">Show pasted data</button>
+						<span id="pasteInfo" class="note-info"></span>
+					</div>
+				</div>
+			</details>
+		</section>
+
+		<!-- -------------------------------------------------------- players -->
+		<section class="tab" id="tab-players" role="tabpanel" aria-labelledby="tabbtn-players">
+			<div class="bar">
+				<input id="q-met" type="search" placeholder="Filter by player" autocomplete="off">
+			</div>
+
+			<table>
+				<thead>
+					<tr>
+						<th>Player</th>
+						<th class="num">Times seen</th>
+						<th class="num">First</th>
+						<th class="num">Last</th>
+					</tr>
+				</thead>
+				<tbody id="met-body">
+					<tr class="empty-row"><td colspan="4">Reading storage&hellip;</td></tr>
+				</tbody>
+			</table>
+		</section>
+
+		<!-- -------------------------------------------------------- install -->
+		<section class="tab" id="tab-install" role="tabpanel" aria-labelledby="tabbtn-install">
+			<p class="install-lede">
+				The mod adds one small button to each player row in the escape menu.
+				It opens a mark and a comment of up to 50 characters, and remembers
+				everyone you have played with. <strong>Nothing is uploaded</strong>:
+				notes stay on this computer, in the game's own browser storage.
+			</p>
+
+			<ol class="steps">
+				<li>
+					<h3>Close Deadlock</h3>
+					<p>The file cannot be replaced while the game is running.</p>
+				</li>
+				<li>
+					<h3>Download the mod file</h3>
+					<a class="download" href="pak90_dir.vpk" download="pak90_dir.vpk">
+						<svg aria-hidden="true"><use href="#i-download"/></svg>
+						pak90_dir.vpk
+					</a>
+				</li>
+				<li>
+					<h3>Drop it into the addons folder</h3>
+					<div class="path">
+						<code id="addons-path">C:\Program Files (x86)\Steam\steamapps\common\Deadlock\game\citadel\addons</code>
+						<button id="copy-path">Copy path</button>
+					</div>
+					<p>
+						Steam libraries on another drive use the same path under that
+						drive. Keep the file name exactly as it is: the game only loads
+						addons whose name starts with <code>pak</code>.
+					</p>
+				</li>
+				<li>
+					<h3>Launch the game and open the escape menu</h3>
+					<p>
+						In a match, every player row on the right gets a small mark button
+						next to the microphone icon.
+					</p>
+				</li>
+			</ol>
+
+			<div class="aftercare">
+				<h2>After installing</h2>
+				<dl>
+					<dt>Where the notes are kept</dt>
+					<dd>
+						In this page's storage inside the game's embedded browser, under
+						<code>dpn.v1.notes</code> and <code>dpn.v1.met</code>. Clearing the
+						game cache or reinstalling Deadlock erases them, so use
+						<strong>Export</strong> in game to keep a copy.
+					</dd>
+
+					<dt>Reading your notes outside the game</dt>
+					<dd>
+						Press <strong>Export</strong> in the mod, then paste the JSON into
+						the panel on the Notes tab of this page.
+					</dd>
+
+					<dt>Removing the mod</dt>
+					<dd>
+						Delete <code>pak90_dir.vpk</code> from the addons folder. No game
+						file is modified, so nothing else has to be undone.
+					</dd>
+
+					<dt>Using Deadlock Mod Manager</dt>
+					<dd>
+						The manager renames addons it does not know about, which stops them
+						loading. If you use it, install this mod after launching the game,
+						or add the file to the manager's local mods list.
+					</dd>
+				</dl>
+			</div>
+		</section>
+
+	</main>
+</div>
+
 <script>
 (function () {
 	'use strict';
@@ -445,25 +924,37 @@
 		}
 	}
 
-	function label(key, entry) {
+	function playerName(key, entry) {
 		if (entry && entry.name) {
-			return escapeHtml(entry.name);
+			return String(entry.name);
 		}
 		var text = String(key || '');
 		if (text.indexOf('n:') === 0) {
-			return escapeHtml(text.substring(2));
+			return text.substring(2);
 		}
-		return 'account ' + escapeHtml(text);
+		return 'Steam ' + text;
+	}
+
+	function label(key, entry) {
+		return escapeHtml(playerName(key, entry));
 	}
 
 	function markCell(reaction) {
 		if (reaction === 1) {
-			return '<span class="mark good" title="good">&#9786;</span>';
+			return '<td class="mark good" title="good"><svg aria-hidden="true"><use href="#i-good"/></svg></td>';
 		}
 		if (reaction === -1) {
-			return '<span class="mark bad" title="bad">&#9785;</span>';
+			return '<td class="mark bad" title="bad"><svg aria-hidden="true"><use href="#i-bad"/></svg></td>';
 		}
-		return '<span class="mark none" title="no mark">&#9671;</span>';
+		return '<td class="mark none" title="no mark"><svg aria-hidden="true"><use href="#i-mark"/></svg></td>';
+	}
+
+	function query(id) {
+		var box = document.getElementById(id);
+		if (!box) {
+			return '';
+		}
+		return String(box.value || '').trim().toLowerCase();
 	}
 
 	function renderNotes() {
@@ -481,9 +972,22 @@
 			return ub - ua;
 		});
 
+		var wanted = query('q-notes');
+		if (wanted) {
+			keys = keys.filter(function (key) {
+				var note = all[key] || {};
+				var entry = seen[key];
+				var haystack = playerName(key, entry) + ' ' + String(key) + ' ' + String(note.n || '');
+				return haystack.toLowerCase().indexOf(wanted) >= 0;
+			});
+		}
+
 		if (!keys.length) {
-			body.innerHTML = '<tr class="empty-row"><td colspan="5">No notes yet. ' +
-				'Mark a player in the game to create one.</td></tr>';
+			body.innerHTML = '<tr class="empty-row"><td colspan="5">' +
+				(Object.keys(all).length
+					? 'Nothing matches that filter.'
+					: 'No notes yet. Mark a player in the game and it appears here.') +
+				'</td></tr>';
 			return 0;
 		}
 
@@ -495,7 +999,7 @@
 			var comment = note.n ? String(note.n) : '';
 			html.push(
 				'<tr>' +
-				'<td class="mark">' + markCell(note.r) + '</td>' +
+				markCell(note.r) +
 				'<td><div class="who">' + label(key, entry) + '</div>' +
 				'<div class="key">' + escapeHtml(key) + '</div></td>' +
 				'<td class="comment' + (comment ? '' : ' empty') + '">' +
@@ -523,8 +1027,20 @@
 			return lb - la;
 		});
 
+		var wanted = query('q-met');
+		if (wanted) {
+			keys = keys.filter(function (key) {
+				var haystack = playerName(key, seen[key]) + ' ' + String(key);
+				return haystack.toLowerCase().indexOf(wanted) >= 0;
+			});
+		}
+
 		if (!keys.length) {
-			body.innerHTML = '<tr class="empty-row"><td colspan="4">Nobody recorded yet.</td></tr>';
+			body.innerHTML = '<tr class="empty-row"><td colspan="4">' +
+				(Object.keys(seen).length
+					? 'Nothing matches that filter.'
+					: 'Nobody recorded yet. Play a match and every player shows up here.') +
+				'</td></tr>';
 			return 0;
 		}
 
@@ -547,17 +1063,56 @@
 	}
 
 	function render() {
-		var noteCount = 0;
-		var metCount = 0;
+		var noteTotal = 0;
+		var metTotal = 0;
 		try {
-			noteCount = renderNotes();
-			metCount = renderMet();
+			noteTotal = Object.keys(notes()).length;
+			metTotal = Object.keys(met()).length;
 		} catch (error) { }
-		var element = document.getElementById('stats');
-		if (element) {
-			element.textContent = noteCount + ' notes, ' + metCount + ' players seen.';
+		try {
+			renderNotes();
+			renderMet();
+		} catch (error) { }
+		var notesStat = document.getElementById('stat-notes');
+		var playersStat = document.getElementById('stat-players');
+		if (notesStat) {
+			notesStat.textContent = noteTotal;
+		}
+		if (playersStat) {
+			playersStat.textContent = metTotal;
 		}
 	}
+
+	// ---------------------------------------------------------------- tabs
+
+	function showTab(name) {
+		var names = ['notes', 'players', 'install'];
+		for (var i = 0; i < names.length; i++) {
+			var section = document.getElementById('tab-' + names[i]);
+			var button = document.getElementById('tabbtn-' + names[i]);
+			var on = names[i] === name;
+			if (section) {
+				section.className = on ? 'tab on' : 'tab';
+			}
+			if (button) {
+				button.setAttribute('aria-selected', on ? 'true' : 'false');
+			}
+		}
+	}
+
+	(function wireTabs() {
+		var names = ['notes', 'players', 'install'];
+		for (var i = 0; i < names.length; i++) {
+			(function (name) {
+				var button = document.getElementById('tabbtn-' + name);
+				if (button) {
+					button.addEventListener('click', function () {
+						showTab(name);
+					});
+				}
+			})(names[i]);
+		}
+	})();
 
 	// ---------------------------------------------------------------- boot
 
@@ -579,9 +1134,48 @@
 		refresh.addEventListener('click', render);
 	}
 
+	var notesFilter = document.getElementById('q-notes');
+	if (notesFilter) {
+		notesFilter.addEventListener('input', render);
+	}
+
+	var metFilter = document.getElementById('q-met');
+	if (metFilter) {
+		metFilter.addEventListener('input', render);
+	}
+
+	var copyPath = document.getElementById('copy-path');
+	if (copyPath) {
+		copyPath.addEventListener('click', function () {
+			var source = document.getElementById('addons-path');
+			var text = source ? source.textContent : '';
+			var done = function () {
+				copyPath.textContent = 'Copied';
+				setTimeout(function () {
+					copyPath.textContent = 'Copy path';
+				}, 1600);
+			};
+			try {
+				if (navigator.clipboard && navigator.clipboard.writeText) {
+					navigator.clipboard.writeText(text).then(done, function () { });
+					return;
+				}
+			} catch (error) { }
+			try {
+				var area = document.createElement('textarea');
+				area.value = text;
+				document.body.appendChild(area);
+				area.select();
+				document.execCommand('copy');
+				document.body.removeChild(area);
+				done();
+			} catch (error) { }
+		});
+	}
+
 	// The page is served from a different browser profile than the game, so its
-	// own storage is usually empty. An export pasted here is shown directly,
-	// without touching storage, so the numbers on the page match the game.
+	// own storage is usually empty. An export pasted here is written into this
+	// profile's storage so the tables above can show it.
 	var loadPaste = document.getElementById('loadPaste');
 	if (loadPaste) {
 		loadPaste.addEventListener('click', function () {
@@ -596,7 +1190,7 @@
 			}
 			if (!data || typeof data !== 'object') {
 				if (info) {
-					info.textContent = 'that is not valid JSON';
+					info.textContent = 'That is not valid JSON.';
 				}
 				return;
 			}
@@ -609,6 +1203,7 @@
 				}
 			} catch (error) { }
 			render();
+			showTab('notes');
 			if (info) {
 				var noteTotal = 0;
 				var metTotal = 0;
@@ -616,7 +1211,7 @@
 					noteTotal = Object.keys(data.notes || {}).length;
 					metTotal = Object.keys(data.met || {}).length;
 				} catch (error) { }
-				info.textContent = 'loaded ' + noteTotal + ' notes and ' + metTotal + ' players';
+				info.textContent = 'Loaded ' + noteTotal + ' notes and ' + metTotal + ' players.';
 			}
 		});
 	}
