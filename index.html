@@ -743,10 +743,6 @@
 	var CHUNK = 3200;
 	var THROTTLE = 250;
 
-	// Cached Audio elements for the reaction alerts. Reusing one element per
-	// sound avoids leaking a decoder on every click.
-	var SOUNDS = {};
-
 	var lastTitle = '';
 	var lastAt = 0;
 	var queue = [];
@@ -795,19 +791,6 @@
 
 	var operations = {
 		ping: function () {
-			// Warm the two alert files while the page is already loaded, so the
-			// first reaction does not wait on a network fetch. Failures are
-			// irrelevant here: sound() retries the load on first use.
-			try {
-				if (!SOUNDS.good) {
-					SOUNDS.good = new Audio('GOOD_alert.mp3');
-					SOUNDS.good.preload = 'auto';
-				}
-				if (!SOUNDS.bad) {
-					SOUNDS.bad = new Audio('BAD_alert.mp3');
-					SOUNDS.bad.preload = 'auto';
-				}
-			} catch (error) { }
 			return { ok: true, at: Date.now() };
 		},
 
@@ -869,41 +852,6 @@
 			write(MET_KEY, seen);
 			render();
 			return { met: entry };
-		},
-
-		// Plays the two alert files the mod user supplied. They are hosted next
-		// to this page and played here, in the page the game's embedded browser
-		// is already running, because Panorama has no audio API of its own and a
-		// hand-built .vsnd_c needs an opaque CTRL block that could not be
-		// reproduced for these streams.
-		//
-		// The element is cached and reused: creating a new Audio per call leaks
-		// one decoder per reaction in a long session. play() returns a promise
-		// that can reject when the browser blocks autoplay, which is why it is
-		// caught and reported instead of thrown.
-		sound: function (args) {
-			var which = String(args.which || '');
-			if (which !== 'good' && which !== 'bad') {
-				return { ok: false, why: 'unknown sound' };
-			}
-			try {
-				var player = SOUNDS[which];
-				if (!player) {
-					player = new Audio(which === 'good' ? 'GOOD_alert.mp3' : 'BAD_alert.mp3');
-					player.preload = 'auto';
-					SOUNDS[which] = player;
-				}
-				try {
-					player.currentTime = 0;
-				} catch (error) { }
-				var result = player.play();
-				if (result && typeof result.catch === 'function') {
-					result.catch(function () { });
-				}
-				return { ok: true };
-			} catch (error) {
-				return { ok: false, why: String(error) };
-			}
 		},
 
 		all: function () {

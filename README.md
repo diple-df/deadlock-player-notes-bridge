@@ -1,119 +1,45 @@
-# Deadlock Player Notes
+# Deadlock Player Notes — bridge
 
-Личные заметки об игроках Deadlock прямо в ESC-меню. Реакция и комментарий до
-50 символов на каждого игрока, плюс отметка тех, с кем уже играл.
+Storage page for the **Deadlock Player Notes** mod.
 
-Данные хранятся только на этой машине. Никуда не отправляются.
+The mod runs inside Deadlock's Panorama UI, which has no filesystem and no
+network access. To persist notes on your own machine, the mod opens this page in
+a hidden embedded browser panel and exchanges messages with it through
+`document.title`.
 
-## Что делает
+This page has no analytics, no external requests, and no server. All data stays
+in this origin's `localStorage`, which means it lives on the machine and in the
+browser profile that opened it. Nothing is transmitted anywhere.
 
-В списке игроков справа, у каждой строки, появляется маркер:
+## Keys
 
-- **клик по маркеру** — раскрывается окно с двумя смайлами и полем комментария;
-- **смайл** — добрый или зелёный, злой или красный; окно закрывается сразу после
-  выбора, а на маркере остаётся выбранная иконка;
-- **комментарий** — до 50 символов, сохраняется автоматически;
-- **иконка глаза** заменяет маркер, если ты уже играл с этим человеком. Она
-  показывается только когда статус не выбран;
-- **цвет маркера** — зелёный (добрый), красный (злой), тёплый (только текст);
-  без заметки маркер приглушён.
+| Key | Contents |
+|---|---|
+| `dpn.v1.notes` | `{ "<account_id>": { r: -1\|0\|1, n: "<comment>", u: <ms> } }` |
+| `dpn.v1.met` | `{ "<account_id>": { name, first, last, c } }` |
+| `dpn.v1.meta` | `{ schema: 1, ver }` |
 
-Окно привязано к маркеру и открывается слева от него.
+`r` is the reaction (`1` good, `-1` bad, `0` none). `n` is the comment, at most
+50 characters.
 
-Маркеры есть и на послематчевом экране: в таблице результатов у каждой строки
-игрока появляется та же иконка с тем же окном.
+## Protocol
 
-Внизу списка — две кнопки: **экспорт** (весь архив JSON в поле под кнопками) и
-**импорт** (вставить JSON и нажать Apply).
-
-## Две сборки
-
-Мод собирается в двух вариантах с одинаковой функциональностью и разным окном:
-
-| Вариант | Файл | Окно |
-| --- | --- | --- |
-| classic | `pak90_dir.vpk` | текущее окно |
-| redesigned | `pak91_dir.vpk` | более спокойное, ближе к панелям самой игры |
-
-Ставить нужно только один из них.
-
-## Звуки
-
-Звуки GOOD и BAD играет страница-мостик (`GOOD_alert.mp3`, `BAD_alert.mp3`
-рядом с ней), потому что Panorama не имеет своего аудио-API, а собрать
-`.vsnd_c` вручную для этих файлов нельзя. Если браузер заблокирует
-воспроизведение, остаётся обычный игровой клик.
-
-## Установка
-
-Игра должна быть закрыта.
+Request — the mod sets the URL fragment:
 
 ```
-python tools/build.py --variant classic
-python tools/build.py --variant redesigned
-python tools/install.py
+#<id>|<encodeURIComponent(JSON.stringify({ op, a }))>
 ```
 
-Проверить, что стоит:
+Response — the page sets the title, in chunks:
 
 ```
-python tools/install.py --status
+DPN|<id>|ok|<index>|<total>|<chunk>
 ```
 
-Удалить:
+Operations: `ping`, `get`, `set`, `touch`, `all`, `replaceAll`.
 
-```
-python tools/install.py --remove
-```
+## Warning
 
-Мод — один файл `dpn_pak01_dir.vpk` в `game/citadel/addons/`. Конфиги игры не
-правятся: путь `citadel/addons` уже прописан в `gameinfo.gi`.
-
-## Где лежат данные
-
-В `localStorage` встроенного браузера игры, на странице-мостике
-`https://diple-df.github.io/deadlock-player-notes-bridge/`.
-
-Ключи: `dpn.v1.notes`, `dpn.v1.met`, `dpn.v1.meta`.
-
-Это значит: очистка кэша игры или её переустановка сотрут заметки. Поэтому
-экспорт в JSON есть с первого дня — делай его время от времени.
-
-## Как это устроено
-
-Panorama (игровой UI) не умеет ни читать файлы, ни ходить в сеть. Единственный
-путь наружу — `CitadelHTMLPanel`, невидимая панель с встроенным браузером.
-Мод открывает в ней страницу-мостик и общается с ней через `document.title`:
-запрос уходит в URL-фрагменте, ответ приходит заголовком, порезанный на куски.
-
-Ключ записи — Steam `account_id`. Он есть в строке списка, но базовая игра его
-не рисует; мод ищет скрытую надпись `DLRAccount`, которую добавляет мод рангов.
-Если её нет, ключом становится нормализованный ник — в поповере это честно
-подписано.
-
-## Файлы
-
-```
-mod/dpn_notes.js       скрипт мода (ES5, запускается из layout)
-mod/dpn_notes.css      стили поповера
-mod/icons/*.svg        четыре иконки
-mod/vendor/*.xml       исходные layout-файлы игры (для сборки)
-bridge/index.html      страница-мостик
-tools/build.py         сборка VPK
-tools/verify.py        проверка собранного VPK
-tools/install.py       установка / удаление
-tools/s2.py            контейнер Source 2
-tools/vpk.py           упаковщик VPK
-```
-
-Точка входа — переопределённый `panorama/layout/hud_escape_menu.vxml_c`:
-исходный XML игры плюс наши `<include>`. Скрипт `.vjs_c` сам по себе не
-запускается, ему нужен layout, который его подключит.
-
-## Ограничения
-
-- Строки списка живут в другом layout-файле, поэтому стили из `dpn_notes.css`
-  до маркера не достают. Маркер оформляется инлайн из скрипта.
-- Буфер обмена доступен только на запись. Импорт — ручная вставка.
-- При обновлении игры `hud_escape_menu.xml` может измениться. Тогда нужно
-  обновить `mod/vendor/hud_escape_menu.xml` и пересобрать мод.
+Clearing the game's browser cache, or reinstalling the game, erases this
+`localStorage`. Use the mod's **Export** button (it copies JSON to the
+clipboard) to keep a backup.
