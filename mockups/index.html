@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Deadlock Player Notes — макеты окна</title>
+<style>
+  :root{
+    --bg:#131211; --panel:#1A1918; --text:#A09F95; --dim:#7C7B73;
+    --bright:#E4D5BF; --good:#66FF99; --bad:#E0554A;
+    --line:rgba(160,159,149,.16);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:14px/1.5 "Segoe UI",system-ui,sans-serif;padding:48px 32px 72px}
+  .wrap{max-width:1000px;margin:0 auto}
+  h1{margin:0 0 6px;font-size:22px;font-weight:600;color:var(--bright);letter-spacing:.01em}
+  .lede{margin:0 0 34px;color:var(--dim);max-width:62ch}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+  a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);
+       border:1px solid var(--line);border-radius:3px;padding:18px 18px 16px;
+       transition:border-color .12s,transform .12s,background .12s}
+  a.card:hover{border-color:rgba(228,213,191,.45);transform:translateY(-2px);
+       background:#1D1C1A}
+  .n{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+  .t{font-size:15px;font-weight:600;color:var(--bright);margin-bottom:6px}
+  .d{font-size:12.5px;color:var(--dim);line-height:1.45}
+  .note{margin-top:34px;padding:14px 16px;border-left:2px solid rgba(228,213,191,.3);
+        background:rgba(23,22,21,.4);font-size:12.5px;color:var(--dim)}
+  .note b{color:var(--bright);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Окно заметок — пять вариантов</h1>
+  <p class="lede">Одна и та же функция в каждом: имя игрока, две реакции и комментарий до 50 символов. Различаются композицией, а не раскраской. Слева в каждом макете — контекст: как это выглядит в списке игроков.</p>
+
+  <div class="grid">
+    <a class="card" href="1-hairline.html">
+      <div class="n">вариант 1</div>
+      <div class="t">Hairline</div>
+      <div class="d">Тонкая тёплая полоса слева, имя сверху, реакции в строку, комментарий на линии без рамки. Самый близкий к текущему, но чище.</div>
+    </a>
+    <a class="card" href="2-compact.html">
+      <div class="n">вариант 2</div>
+      <div class="t">Compact strip</div>
+      <div class="d">Всё в две строки: имя и реакции в одной, комментарий в узкой полосе под ними. Самое маленькое окно, минимум занимаемого места.</div>
+    </a>
+    <a class="card" href="3-ledger.html">
+      <div class="n">вариант 3</div>
+      <div class="t">Ledger</div>
+      <div class="d">Широкая левая колонка под реакции, справа имя как заголовок документа и комментарий на пунктирной линии. Читается как запись в журнале.</div>
+    </a>
+    <a class="card" href="4-rankplate.html">
+      <div class="n">вариант 4</div>
+      <div class="t">Rank plate</div>
+      <div class="d">Плашка в рамке с угловыми засечками, как награда или ранг в игре. Реакции — единый сегментированный блок внизу.</div>
+    </a>
+    <a class="card" href="5-sigil.html">
+      <div class="n">вариант 5</div>
+      <div class="t">Sigil</div>
+      <div class="d">Две крупные плитки реакций — главное в окне, имя мелким сверху, комментарий одной тихой строкой внизу. Асимметрично.</div>
+    </a>
+  </div>
+
+  <div class="note">
+    <b>Что можно смешивать:</b> размер иконок в строке списка сейчас 34 px, в послематчевой таблице 26 px — это отдельная правка, она не зависит от выбранного окна.
+  </div>
+</div>
+</body>
+</html>
