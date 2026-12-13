@@ -576,7 +576,11 @@
 				<p data-t="tagline">Your own marks and comments about the players you meet.</p>
 			</div>
 		</div>
-		\1\t<button class="lang" id="lang" type="button" aria-label="Language">EN</button>\n\t\2
+		<div class="counts">
+			<div><b id="stat-notes">0</b><span data-t="notesLabel">notes</span></div>
+			<div><b id="stat-players">0</b><span data-t="playersLabel">players seen</span></div>
+			<button class="lang" id="lang" type="button" aria-label="Language">EN</button>
+		</div>
 	</header>
 
 	<nav class="tabs" role="tablist">
@@ -605,7 +609,7 @@
 					</tr>
 				</thead>
 				<tbody id="notes-body">
-					<tr class="empty-row"><td colspan="5">Reading storage&hellip;</td></tr>
+					<tr class="empty-row"><td colspan="5" data-t="reading">Reading storage&hellip;</td></tr>
 				</tbody>
 			</table>
 
@@ -638,7 +642,7 @@
 					</tr>
 				</thead>
 				<tbody id="met-body">
-					<tr class="empty-row"><td colspan="4">Reading storage&hellip;</td></tr>
+					<tr class="empty-row"><td colspan="4" data-t="reading">Reading storage&hellip;</td></tr>
 				</tbody>
 			</table>
 		</section>
