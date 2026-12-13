@@ -456,6 +456,38 @@
 		border-color: rgba(228, 213, 191, .6);
 	}
 
+	/* The manager block is guidance, not a second install button, so it reads
+	   as a quiet note under the download rather than competing with it. */
+	.manager {
+		margin-top: .9rem;
+		padding: .8rem .9rem;
+		background: var(--panel-soft);
+		border: 1px solid var(--line);
+		border-radius: 3px;
+	}
+
+	.manager h4 {
+		margin: 0 0 .35rem;
+		font-size: 12.5px;
+		font-weight: 600;
+		color: var(--bright);
+	}
+
+	.manager p {
+		margin: 0 0 .5rem;
+		font-size: 12px;
+		line-height: 1.5;
+		color: var(--dim);
+	}
+
+	.manager p code {
+		font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+		font-size: 11.5px;
+		color: var(--text);
+	}
+
+	.manager .download { margin-top: .15rem; }
+
 	.path {
 		display: flex;
 		align-items: center;
@@ -666,15 +698,20 @@
 								<em data-t="downloadNote">One file, nothing else to install</em>
 							</span>
 						</a>
+					</div>
+
+					<div class="manager">
+						<h4 data-t="dmmTitle">Installing through Deadlock Mod Manager</h4>
+						<p data-t-html="dmmDrag">Open Deadlock Mod Manager and drag <code>pak90_dir.vpk</code> into its window. The manager copies the file into place itself, so you still never touch the addons folder. This works on every version.</p>
+						<p data-t="dmmVersion">The one-click button below needs manager version 2.4.0 or newer, which is on the nightly channel right now. On 2.3.0 the manager has no support for site-hosted sources yet, so the button opens it and then stops.</p>
 						<a class="download alt" id="dmm-install" href="deadlock-mod-manager://sources/install?url=https%3A%2F%2Fdiple-df.github.io%2Fdeadlock-player-notes-bridge%2Fdmm-source.json&amp;source=deadlock-player-notes&amp;listing=deadlock-player-notes">
 							<svg aria-hidden="true"><use href="#i-download"/></svg>
 							<span>
-								<strong data-t="dmmButton">Install with Deadlock Mod Manager</strong>
-								<em data-t="dmmButtonNote">The manager places the file for you</em>
+								<strong data-t="dmmButton">One-click install (manager 2.4.0 or newer)</strong>
+								<em data-t="dmmButtonNote">On 2.3.0 this button opens the manager and stops</em>
 							</span>
 						</a>
 					</div>
-					<p data-t="dmmHelp">Have Deadlock Mod Manager open, then press the button. It asks for confirmation for this source the first time; approve it once and the mod is installed and kept up to date for you. You never touch the addons folder.</p>
 				</li>
 				<li>
 					<h3 data-t="step3Title">Drop it into the addons folder</h3>
@@ -747,9 +784,11 @@
 			step1Body: 'The file cannot be replaced while the game is running.',
 			step2Title: 'Download the mod file',
 			downloadNote: 'One file, nothing else to install',
-			dmmButton: 'Install with Deadlock Mod Manager',
-			dmmButtonNote: 'The manager places the file for you',
-			dmmHelp: 'Have Deadlock Mod Manager open, then press the button. It asks for confirmation for this source the first time; approve it once and the mod is installed and kept up to date for you. You never touch the addons folder.',
+			dmmButton: 'One-click install (manager 2.4.0 or newer)',
+			dmmButtonNote: 'On 2.3.0 this button opens the manager and stops',
+			dmmTitle: 'Installing through Deadlock Mod Manager',
+			dmmDrag: 'Open Deadlock Mod Manager and drag <code>pak90_dir.vpk</code> into its window. The manager copies the file into place itself, so you still never touch the addons folder. This works on every version.',
+			dmmVersion: 'The one-click button below needs manager version 2.4.0 or newer, which is on the nightly channel right now. On 2.3.0 the manager has no support for site-hosted sources yet, so the button opens it and then stops.',
 			step3Title: 'Drop it into the addons folder',
 			copyPath: 'Copy path',
 			copied: 'Copied',
@@ -764,7 +803,7 @@
 			dtRemove: 'Removing the mod',
 			ddRemove: 'Delete <code>pak90_dir.vpk</code> from the addons folder. No game file is modified, so nothing else has to be undone.',
 			dtDmm: 'Using Deadlock Mod Manager',
-			ddDmm: 'The manager renames addons it does not know about, which stops them loading. Install through the button above and the manager tracks the file itself.',
+			ddDmm: 'The manager renames addons it does not know about, which stops them loading. Drag <code>pak90_dir.vpk</code> into its window instead, and the manager owns the file so the addon is never lost.',
 			reading: 'Reading storage&hellip;',
 			noNotes: 'No notes yet. Mark a player in the game and it appears here.',
 			nobody: 'Nobody recorded yet. Play a match and every player shows up here.',
@@ -801,9 +840,11 @@
 			step1Body: 'Файл нельзя заменить, пока игра запущена.',
 			step2Title: 'Скачайте файл мода',
 			downloadNote: 'Один файл, больше ничего ставить не нужно',
-			dmmButton: 'Установить через Deadlock Mod Manager',
-			dmmButtonNote: 'Менеджер сам положит файл на место',
-			dmmHelp: 'Запустите Deadlock Mod Manager и нажмите кнопку. В первый раз он попросит подтвердить этот источник — подтвердите один раз, и мод установится и будет обновляться сам. В папку addons заходить не придётся.',
+			dmmButton: 'Установка в один клик (менеджер 2.4.0 или новее)',
+			dmmButtonNote: 'На 2.3.0 кнопка откроет менеджер и остановится',
+			dmmTitle: 'Установка через Deadlock Mod Manager',
+			dmmDrag: 'Откройте Deadlock Mod Manager и перетащите <code>pak90_dir.vpk</code> в его окно. Менеджер сам скопирует файл на место, так что в папку addons заходить по-прежнему не нужно. Работает на любой версии.',
+			dmmVersion: 'Кнопка установки в один клик ниже требует версии менеджера 2.4.0 или новее — сейчас она есть в ночной сборке. На 2.3.0 менеджер ещё не умеет принимать источники с сайтов, поэтому кнопка откроет его и остановится.',
 			step3Title: 'Положите файл в папку addons',
 			copyPath: 'Копировать путь',
 			copied: 'Скопировано',
@@ -818,7 +859,7 @@
 			dtRemove: 'Как удалить мод',
 			ddRemove: 'Удалите <code>pak90_dir.vpk</code> из папки addons. Файлы игры не изменяются, так что больше ничего отменять не нужно.',
 			dtDmm: 'Если пользуетесь Deadlock Mod Manager',
-			ddDmm: 'Менеджер переименовывает неизвестные ему аддоны, и они перестают загружаться. Устанавливайте кнопкой выше — тогда менеджер сам следит за файлом.',
+			ddDmm: 'Менеджер переименовывает неизвестные ему аддоны, и они перестают загружаться. Перетащите <code>pak90_dir.vpk</code> в его окно — тогда файлом управляет менеджер и аддон не теряется.',
 			reading: 'Чтение хранилища&hellip;',
 			noNotes: 'Заметок пока нет. Отметьте игрока в игре, и он появится здесь.',
 			nobody: 'Пока никого нет. Сыграйте матч, и все игроки появятся здесь.',
