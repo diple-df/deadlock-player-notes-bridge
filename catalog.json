@@ -1,0 +1,57 @@
+{
+  "snapshotId": "bf64376469b75d53db38b50a26136f53",
+  "items": [
+    {
+      "id": "deadlock-player-notes",
+      "title": "Deadlock Player Notes",
+      "isNsfw": false,
+      "description": "Personal marks and comments about the players you meet. A small button appears next to every player in the escape menu and on the post-game scoreboard: mark a player good or bad, leave a comment of up to 50 characters, and see at a glance who you have played with before. Everything is kept on your own computer.",
+      "author": "diple-df",
+      "homepageUrl": "https://diple-df.github.io/deadlock-player-notes-bridge/",
+      "tags": [
+        "quality-of-life",
+        "social"
+      ],
+      "availability": "available",
+      "updatedAt": "2026-12-13T00:00:00.000Z",
+      "release": {
+        "id": "release-bf64376469b75d53",
+        "contentRevision": "bf64376469b75d53db38b50a26136f532957c980317660ff9c28a0f48637f2f1",
+        "publishedAt": "2026-12-13T00:00:00.000Z",
+        "artifacts": [
+          {
+            "id": "pak",
+            "filename": "pak90_dir.vpk",
+            "format": "vpk",
+            "download": {
+              "url": "https://diple-df.github.io/deadlock-player-notes-bridge/pak90_dir.vpk"
+            },
+            "size": 122227,
+            "hashes": {
+              "sha256": "bf64376469b75d53db38b50a26136f532957c980317660ff9c28a0f48637f2f1"
+            }
+          }
+        ],
+        "installation": {
+          "mode": "components",
+          "components": [
+            {
+              "id": "game/citadel/addons/pak90_dir.vpk",
+              "label": "Deadlock Player Notes",
+              "files": [
+                {
+                  "artifactId": "pak",
+                  "path": "game/citadel/addons/pak90_dir.vpk"
+                }
+              ]
+            }
+          ],
+          "requiredComponents": [
+            "game/citadel/addons/pak90_dir.vpk"
+          ],
+          "choiceGroups": []
+        }
+      }
+    }
+  ]
+}

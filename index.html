@@ -511,6 +511,24 @@
 		color: var(--text);
 	}
 
+	.lang {
+		margin-left: 1rem;
+		padding: .3rem .6rem;
+		font-size: 11.5px;
+		letter-spacing: .06em;
+		color: var(--dim);
+		background: transparent;
+		border: 1px solid var(--line-strong);
+		border-radius: 3px;
+		cursor: pointer;
+		transition: color .12s, border-color .12s;
+	}
+
+	.lang:hover {
+		color: var(--bright);
+		border-color: rgba(228, 213, 191, .6);
+	}
+
 	.hidden-symbols {
 		position: absolute;
 		width: 0;
@@ -555,19 +573,16 @@
 			<svg class="brand-mark" aria-hidden="true"><use href="#i-known"/></svg>
 			<div>
 				<h1>Deadlock Player Notes</h1>
-				<p>Your own marks and comments about the players you meet.</p>
+				<p data-t="tagline">Your own marks and comments about the players you meet.</p>
 			</div>
 		</div>
-		<div class="counts">
-			<div><b id="stat-notes">0</b><span>notes</span></div>
-			<div><b id="stat-players">0</b><span>players seen</span></div>
-		</div>
+		\1\t<button class="lang" id="lang" type="button" aria-label="Language">EN</button>\n\t\2
 	</header>
 
 	<nav class="tabs" role="tablist">
-		<button role="tab" id="tabbtn-notes" aria-selected="true" aria-controls="tab-notes">Notes</button>
-		<button role="tab" id="tabbtn-players" aria-selected="false" aria-controls="tab-players">Players</button>
-		<button role="tab" id="tabbtn-install" aria-selected="false" aria-controls="tab-install">Install</button>
+		<button role="tab" id="tabbtn-notes" aria-selected="true" aria-controls="tab-notes" data-t="tabNotes">Notes</button>
+		<button role="tab" id="tabbtn-players" aria-selected="false" aria-controls="tab-players" data-t="tabPlayers">Players</button>
+		<button role="tab" id="tabbtn-install" aria-selected="false" aria-controls="tab-install" data-t="tabInstall">Install</button>
 	</nav>
 
 	<main>
@@ -575,18 +590,18 @@
 		<!-- ---------------------------------------------------------- notes -->
 		<section class="tab on" id="tab-notes" role="tabpanel" aria-labelledby="tabbtn-notes">
 			<div class="bar">
-				<input id="q-notes" type="search" placeholder="Filter by player or comment" autocomplete="off">
-				<button id="refresh">Refresh</button>
+				<input id="q-notes" type="search" placeholder="Filter by player or comment" data-t-ph="filterNotes" autocomplete="off">
+				<button id="refresh" data-t="refresh">Refresh</button>
 			</div>
 
 			<table>
 				<thead>
 					<tr>
 						<th class="mark"></th>
-						<th>Player</th>
-						<th>Comment</th>
-						<th class="num">Seen</th>
-						<th class="num">Last</th>
+						<th data-t="player">Player</th>
+						<th data-t="comment">Comment</th>
+						<th class="num" data-t="seen">Seen</th>
+						<th class="num" data-t="last">Last</th>
 					</tr>
 				</thead>
 				<tbody id="notes-body">
@@ -595,16 +610,12 @@
 			</table>
 
 			<details class="paste" id="paste-panel">
-				<summary>Show data from a different browser</summary>
+				<summary data-t="pasteSummary">Show data from a different browser</summary>
 				<div class="paste-body">
-					<p>
-						Notes are kept in the browser that holds them. The game uses its own
-						embedded browser, so a normal browser starts empty. In game press
-						<strong>Export</strong>, copy the JSON, and paste it here.
-					</p>
-					<textarea id="paste" rows="4" placeholder="paste the exported JSON here"></textarea>
+					<p data-t-html="pasteHelp">Notes are kept in the browser that holds them. The game uses its own embedded browser, so a normal browser starts empty. In game press <strong>Export</strong>, copy the JSON, and paste it here.</p>
+					<textarea id="paste" rows="4" placeholder="paste the exported JSON here" data-t-ph="pastePlaceholder"></textarea>
 					<div class="paste-actions">
-						<button id="loadPaste">Show pasted data</button>
+						<button id="loadPaste" data-t="showPasted">Show pasted data</button>
 						<span id="pasteInfo" class="note-info"></span>
 					</div>
 				</div>
@@ -614,16 +625,16 @@
 		<!-- -------------------------------------------------------- players -->
 		<section class="tab" id="tab-players" role="tabpanel" aria-labelledby="tabbtn-players">
 			<div class="bar">
-				<input id="q-met" type="search" placeholder="Filter by player" autocomplete="off">
+				<input id="q-met" type="search" placeholder="Filter by player" data-t-ph="filterPlayers" autocomplete="off">
 			</div>
 
 			<table>
 				<thead>
 					<tr>
-						<th>Player</th>
-						<th class="num">Times seen</th>
-						<th class="num">First</th>
-						<th class="num">Last</th>
+						<th data-t="player">Player</th>
+						<th class="num" data-t="timesSeen">Times seen</th>
+						<th class="num" data-t="first">First</th>
+						<th class="num" data-t="last">Last</th>
 					</tr>
 				</thead>
 				<tbody id="met-body">
@@ -634,81 +645,61 @@
 
 		<!-- -------------------------------------------------------- install -->
 		<section class="tab" id="tab-install" role="tabpanel" aria-labelledby="tabbtn-install">
-			<p class="install-lede">
-				The mod adds one small button to each player row in the escape menu.
-				It opens a mark and a comment of up to 50 characters, and remembers
-				everyone you have played with. <strong>Nothing is uploaded</strong>:
-				notes stay on this computer, in the game's own browser storage.
-			</p>
+			<p class="install-lede" data-t-html="installLede">The mod adds one small button to each player row in the escape menu. It opens a mark and a comment of up to 50 characters, and remembers everyone you have played with. <strong>Nothing is uploaded</strong>: notes stay on this computer, in the game's own browser storage.</p>
 
 			<ol class="steps">
 				<li>
-					<h3>Close Deadlock</h3>
-					<p>The file cannot be replaced while the game is running.</p>
+					<h3 data-t="step1Title">Close Deadlock</h3>
+					<p data-t="step1Body">The file cannot be replaced while the game is running.</p>
 				</li>
 				<li>
-					<h3>Download the mod file</h3>
+					<h3 data-t="step2Title">Download the mod file</h3>
 					<div class="downloads">
 						<a class="download" href="pak90_dir.vpk" download="pak90_dir.vpk">
 							<svg aria-hidden="true"><use href="#i-download"/></svg>
 							<span>
 								<strong>pak90_dir.vpk</strong>
-								<em>One file, nothing else to install</em>
+								<em data-t="downloadNote">One file, nothing else to install</em>
+							</span>
+						</a>
+						<a class="download alt" id="dmm-install" href="deadlock-mod-manager://sources/install?url=https%3A%2F%2Fdiple-df.github.io%2Fdeadlock-player-notes-bridge%2Fdmm-source.json&amp;source=deadlock-player-notes&amp;listing=deadlock-player-notes">
+							<svg aria-hidden="true"><use href="#i-download"/></svg>
+							<span>
+								<strong data-t="dmmButton">Install with Deadlock Mod Manager</strong>
+								<em data-t="dmmButtonNote">The manager places the file for you</em>
 							</span>
 						</a>
 					</div>
+					<p data-t="dmmHelp">Have Deadlock Mod Manager open, then press the button. It asks for confirmation for this source the first time; approve it once and the mod is installed and kept up to date for you. You never touch the addons folder.</p>
 				</li>
 				<li>
-					<h3>Drop it into the addons folder</h3>
+					<h3 data-t="step3Title">Drop it into the addons folder</h3>
 					<div class="path">
 						<code id="addons-path">C:\Program Files (x86)\Steam\steamapps\common\Deadlock\game\citadel\addons</code>
-						<button id="copy-path">Copy path</button>
+						<button id="copy-path" data-t="copyPath">Copy path</button>
 					</div>
-					<p>
-						Steam libraries on another drive use the same path under that
-						drive. Keep the file name exactly as it is: the game only loads
-						addons whose name starts with <code>pak</code>.
-					</p>
+					<p data-t-html="step3Body">Steam libraries on another drive use the same path under that drive. Keep the file name exactly as it is: the game only loads addons whose name starts with <code>pak</code>.</p>
 				</li>
 				<li>
-					<h3>Launch the game and open the escape menu</h3>
-					<p>
-						In a match, every player row on the right gets a small mark button
-						next to the microphone icon.
-					</p>
+					<h3 data-t="step4Title">Launch the game and open the escape menu</h3>
+					<p data-t="step4Body">In a match, every player row on the right gets a small mark button next to the microphone icon.</p>
 				</li>
 			</ol>
 
 			<div class="aftercare">
-				<h2>After installing</h2>
+				<h2 data-t="aftercareTitle">After installing</h2>
 				<dl>
-					<dt>Where the notes are kept</dt>
-					<dd>
-						In this page's storage inside the game's embedded browser, under
-						<code>dpn.v1.notes</code> and <code>dpn.v1.met</code>. Clearing the
-						game cache or reinstalling Deadlock erases them, so use
-						<strong>Export</strong> in game to keep a copy.
-					</dd>
+					<dt data-t="dtNotes">Where the notes are kept</dt>
+					<dd data-t-html="ddNotes">In this page's storage inside the game's embedded browser, under <code>dpn.v1.notes</code> and <code>dpn.v1.met</code>. Clearing the game cache or reinstalling Deadlock erases them, so use <strong>Export</strong> in game to keep a copy.</dd>
 
-					<dt>Reading your notes outside the game</dt>
-					<dd>
-						Press <strong>Export</strong> in the mod, then paste the JSON into
-						the panel on the Notes tab of this page.
-					</dd>
+					<dt data-t="dtRead">Reading your notes outside the game</dt>
+					<dd data-t-html="ddRead">Press <strong>Export</strong> in the mod, then paste the JSON into the panel on the Notes tab of this page.</dd>
 
-					<dt>Removing the mod</dt>
-					<dd>
-						Delete <code>pak90_dir.vpk</code> from
-						the addons folder. No game file is modified, so nothing else has
-						to be undone.
-					</dd>
+					<dt data-t="dtRemove">Removing the mod</dt>
+					<dd data-t-html="ddRemove">Delete <code>pak90_dir.vpk</code> from the addons folder. No game file is modified, so nothing else has to be undone.</dd>
 
-					<dt>Using Deadlock Mod Manager</dt>
-					<dd>
-						The manager renames addons it does not know about, which stops them
-						loading. If you use it, install this mod after launching the game,
-						or add the file to the manager's local mods list.
-					</dd>
+					<dt data-t="dtDmm">Using Deadlock Mod Manager</dt>
+					<dd data-t="ddDmm">The manager renames addons it does not know about, which stops them loading. Install through the button above and the manager tracks the file itself.</dd>
 				</dl>
 			</div>
 		</section>
@@ -723,6 +714,166 @@
 	var NOTES_KEY = 'dpn.v1.notes';
 	var MET_KEY = 'dpn.v1.met';
 	var META_KEY = 'dpn.v1.meta';
+
+	// Every visible string lives here. The markup carries data-t keys and the
+	// switch below walks them; dynamic text goes through t() directly.
+	var STRINGS = {
+		en: {
+			tagline: 'Your own marks and comments about the players you meet.',
+			notesLabel: 'notes',
+			playersLabel: 'players seen',
+			tabNotes: 'Notes',
+			tabPlayers: 'Players',
+			tabInstall: 'Install',
+			filterNotes: 'Filter by player or comment',
+			filterPlayers: 'Filter by player',
+			refresh: 'Refresh',
+			player: 'Player',
+			comment: 'Comment',
+			seen: 'Seen',
+			last: 'Last',
+			timesSeen: 'Times seen',
+			first: 'First',
+			pasteSummary: 'Show data from a different browser',
+			pasteHelp: 'Notes are kept in the browser that holds them. The game uses its own embedded browser, so a normal browser starts empty. In game press <strong>Export</strong>, copy the JSON, and paste it here.',
+			pastePlaceholder: 'paste the exported JSON here',
+			showPasted: 'Show pasted data',
+			installLede: 'The mod adds one small button to each player row in the escape menu. It opens a mark and a comment of up to 50 characters, and remembers everyone you have played with. <strong>Nothing is uploaded</strong>: notes stay on this computer, in the game\'s own browser storage.',
+			step1Title: 'Close Deadlock',
+			step1Body: 'The file cannot be replaced while the game is running.',
+			step2Title: 'Download the mod file',
+			downloadNote: 'One file, nothing else to install',
+			dmmButton: 'Install with Deadlock Mod Manager',
+			dmmButtonNote: 'The manager places the file for you',
+			dmmHelp: 'Have Deadlock Mod Manager open, then press the button. It asks for confirmation for this source the first time; approve it once and the mod is installed and kept up to date for you. You never touch the addons folder.',
+			step3Title: 'Drop it into the addons folder',
+			copyPath: 'Copy path',
+			copied: 'Copied',
+			step3Body: 'Steam libraries on another drive use the same path under that drive. Keep the file name exactly as it is: the game only loads addons whose name starts with <code>pak</code>.',
+			step4Title: 'Launch the game and open the escape menu',
+			step4Body: 'In a match, every player row on the right gets a small mark button next to the microphone icon.',
+			aftercareTitle: 'After installing',
+			dtNotes: 'Where the notes are kept',
+			ddNotes: 'In this page\'s storage inside the game\'s embedded browser, under <code>dpn.v1.notes</code> and <code>dpn.v1.met</code>. Clearing the game cache or reinstalling Deadlock erases them, so use <strong>Export</strong> in game to keep a copy.',
+			dtRead: 'Reading your notes outside the game',
+			ddRead: 'Press <strong>Export</strong> in the mod, then paste the JSON into the panel on the Notes tab of this page.',
+			dtRemove: 'Removing the mod',
+			ddRemove: 'Delete <code>pak90_dir.vpk</code> from the addons folder. No game file is modified, so nothing else has to be undone.',
+			dtDmm: 'Using Deadlock Mod Manager',
+			ddDmm: 'The manager renames addons it does not know about, which stops them loading. Install through the button above and the manager tracks the file itself.',
+			reading: 'Reading storage&hellip;',
+			noNotes: 'No notes yet. Mark a player in the game and it appears here.',
+			nobody: 'Nobody recorded yet. Play a match and every player shows up here.',
+			noMatch: 'Nothing matches that filter.',
+			noComment: 'no comment',
+			badJson: 'That is not valid JSON.',
+			loaded: 'Loaded {n} notes and {m} players.',
+			noMark: 'no mark',
+			goodMark: 'good',
+			badMark: 'bad'
+		},
+		ru: {
+			tagline: 'Ваши собственные пометки и комментарии об игроках, которых вы встречаете.',
+			notesLabel: 'заметок',
+			playersLabel: 'игроков встречено',
+			tabNotes: 'Заметки',
+			tabPlayers: 'Игроки',
+			tabInstall: 'Установка',
+			filterNotes: 'Фильтр по игроку или комментарию',
+			filterPlayers: 'Фильтр по игроку',
+			refresh: 'Обновить',
+			player: 'Игрок',
+			comment: 'Комментарий',
+			seen: 'Встреч',
+			last: 'Последний раз',
+			timesSeen: 'Сколько раз',
+			first: 'Первый раз',
+			pasteSummary: 'Показать данные из другого браузера',
+			pasteHelp: 'Заметки хранятся в том браузере, который их содержит. Игра использует собственный встроенный браузер, поэтому обычный браузер начинается пустым. В игре нажмите <strong>Export</strong>, скопируйте JSON и вставьте его здесь.',
+			pastePlaceholder: 'вставьте сюда скопированный JSON',
+			showPasted: 'Показать вставленное',
+			installLede: 'Мод добавляет одну маленькую кнопку в каждую строку игрока в меню паузы. Она открывает оценку и комментарий до 50 символов и запоминает всех, с кем вы играли. <strong>Ничего не отправляется в сеть</strong>: заметки остаются на этом компьютере, в хранилище встроенного браузера игры.',
+			step1Title: 'Закройте Deadlock',
+			step1Body: 'Файл нельзя заменить, пока игра запущена.',
+			step2Title: 'Скачайте файл мода',
+			downloadNote: 'Один файл, больше ничего ставить не нужно',
+			dmmButton: 'Установить через Deadlock Mod Manager',
+			dmmButtonNote: 'Менеджер сам положит файл на место',
+			dmmHelp: 'Запустите Deadlock Mod Manager и нажмите кнопку. В первый раз он попросит подтвердить этот источник — подтвердите один раз, и мод установится и будет обновляться сам. В папку addons заходить не придётся.',
+			step3Title: 'Положите файл в папку addons',
+			copyPath: 'Копировать путь',
+			copied: 'Скопировано',
+			step3Body: 'Библиотеки Steam на другом диске используют тот же путь на этом диске. Имя файла менять нельзя: игра загружает только аддоны, имя которых начинается с <code>pak</code>.',
+			step4Title: 'Запустите игру и откройте меню паузы',
+			step4Body: 'В матче у каждой строки игрока справа появляется маленькая кнопка рядом со значком микрофона.',
+			aftercareTitle: 'После установки',
+			dtNotes: 'Где хранятся заметки',
+			ddNotes: 'В хранилище этой страницы внутри встроенного браузера игры, под ключами <code>dpn.v1.notes</code> и <code>dpn.v1.met</code>. Очистка кэша игры или переустановка Deadlock их стирает, поэтому пользуйтесь <strong>Export</strong> в игре, чтобы сохранить копию.',
+			dtRead: 'Как посмотреть заметки вне игры',
+			ddRead: 'Нажмите <strong>Export</strong> в моде и вставьте JSON в поле на вкладке «Заметки» этой страницы.',
+			dtRemove: 'Как удалить мод',
+			ddRemove: 'Удалите <code>pak90_dir.vpk</code> из папки addons. Файлы игры не изменяются, так что больше ничего отменять не нужно.',
+			dtDmm: 'Если пользуетесь Deadlock Mod Manager',
+			ddDmm: 'Менеджер переименовывает неизвестные ему аддоны, и они перестают загружаться. Устанавливайте кнопкой выше — тогда менеджер сам следит за файлом.',
+			reading: 'Чтение хранилища&hellip;',
+			noNotes: 'Заметок пока нет. Отметьте игрока в игре, и он появится здесь.',
+			nobody: 'Пока никого нет. Сыграйте матч, и все игроки появятся здесь.',
+			noMatch: 'Ничего не подходит под фильтр.',
+			noComment: 'без комментария',
+			badJson: 'Это не корректный JSON.',
+			loaded: 'Загружено заметок: {n}, игроков: {m}.',
+			noMark: 'без оценки',
+			goodMark: 'хороший',
+			badMark: 'плохой'
+		}
+	};
+
+	// 'en' unless the visitor picked otherwise earlier.
+	var LANG_KEY = 'dpn.lang';
+	var lang = 'en';
+	try {
+		var savedLang = window.localStorage.getItem(LANG_KEY);
+		if (savedLang === 'ru' || savedLang === 'en') {
+			lang = savedLang;
+		} else if (String(navigator.language || '').toLowerCase().indexOf('ru') === 0) {
+			lang = 'ru';
+		}
+	} catch (error) { }
+
+	function t(key) {
+		var table = STRINGS[lang] || STRINGS.en;
+		var value = table[key];
+		if (value === undefined) {
+			value = STRINGS.en[key];
+		}
+		return value === undefined ? key : value;
+	}
+
+	// Walks the markup once and rewrites every annotated node. Called on load
+	// and whenever the language changes, so the page never mixes languages.
+	function applyLang() {
+		var nodes = document.querySelectorAll('[data-t]');
+		for (var i = 0; i < nodes.length; i++) {
+			nodes[i].textContent = t(nodes[i].getAttribute('data-t'));
+		}
+		var rich = document.querySelectorAll('[data-t-html]');
+		for (var j = 0; j < rich.length; j++) {
+			rich[j].innerHTML = t(rich[j].getAttribute('data-t-html'));
+		}
+		var boxes = document.querySelectorAll('[data-t-ph]');
+		for (var k = 0; k < boxes.length; k++) {
+			boxes[k].setAttribute('placeholder', t(boxes[k].getAttribute('data-t-ph')));
+		}
+		var button = document.getElementById('lang');
+		if (button) {
+			// The button shows the language it will switch to, which is what a
+			// reader looks for when the current one is already theirs.
+			button.textContent = lang === 'ru' ? 'EN' : 'RU';
+			button.setAttribute('title', lang === 'ru' ? 'Switch to English' : 'Переключить на русский');
+		}
+		document.documentElement.setAttribute('lang', lang);
+		render();
+	}
 
 	var CHUNK = 3200;
 	var THROTTLE = 250;
@@ -920,6 +1071,43 @@
 			});
 		},
 
+		// Drops players who were seen once, never again, and long enough ago
+		// that the entry is dead weight. A note -- a mark or a comment -- is
+		// deliberate, so it is kept no matter how old it is.
+		//
+		// The cutoff lives here rather than in the mod so the rule is applied
+		// to the store itself, which is the only place the ages are known.
+		prune: function (args) {
+			var days = parseInt(args && args.days, 10);
+			if (!(days > 0)) {
+				days = 60;
+			}
+			var cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+			var seen = met();
+			var kept = notes();
+			var removed = 0;
+			var keys = Object.keys(seen);
+			for (var i = 0; i < keys.length; i++) {
+				var key = keys[i];
+				var entry = seen[key] || {};
+				var last = typeof entry.last === 'number' ? entry.last : 0;
+				if (!last || last >= cutoff) {
+					continue;
+				}
+				var note = kept[key];
+				if (note && ((note.r === 1 || note.r === -1) || (note.n && String(note.n).length))) {
+					continue;
+				}
+				delete seen[key];
+				removed += 1;
+			}
+			if (removed) {
+				write(MET_KEY, seen);
+				render();
+			}
+			return { removed: removed, cutoff: cutoff };
+		},
+
 		all: function () {
 			return { notes: notes(), met: met() };
 		},
@@ -1079,12 +1267,12 @@
 
 	function markCell(reaction) {
 		if (reaction === 1) {
-			return '<td class="mark good" title="good"><svg aria-hidden="true"><use href="#i-good"/></svg></td>';
+			return '<td class="mark good" title="' + escapeHtml(t('goodMark')) + '"><svg aria-hidden="true"><use href="#i-good"/></svg></td>';
 		}
 		if (reaction === -1) {
-			return '<td class="mark bad" title="bad"><svg aria-hidden="true"><use href="#i-bad"/></svg></td>';
+			return '<td class="mark bad" title="' + escapeHtml(t('badMark')) + '"><svg aria-hidden="true"><use href="#i-bad"/></svg></td>';
 		}
-		return '<td class="mark none" title="no mark"><svg aria-hidden="true"><use href="#i-mark"/></svg></td>';
+		return '<td class="mark none" title="' + escapeHtml(t('noMark')) + '"><svg aria-hidden="true"><use href="#i-mark"/></svg></td>';
 	}
 
 	function query(id) {
@@ -1122,9 +1310,7 @@
 
 		if (!keys.length) {
 			body.innerHTML = '<tr class="empty-row"><td colspan="5">' +
-				(Object.keys(all).length
-					? 'Nothing matches that filter.'
-					: 'No notes yet. Mark a player in the game and it appears here.') +
+				(Object.keys(all).length ? t('noMatch') : t('noNotes')) +
 				'</td></tr>';
 			return 0;
 		}
@@ -1141,7 +1327,7 @@
 				'<td><div class="who">' + label(key, entry) + '</div>' +
 				'<div class="key">' + escapeHtml(key) + '</div></td>' +
 				'<td class="comment' + (comment ? '' : ' empty') + '">' +
-				(comment ? escapeHtml(comment) : 'no comment') + '</td>' +
+				(comment ? escapeHtml(comment) : escapeHtml(t('noComment'))) + '</td>' +
 				'<td class="num">' + (entry && entry.c ? entry.c : 0) + '</td>' +
 				'<td class="num">' + when(note.u) + '</td>' +
 				'</tr>'
@@ -1175,9 +1361,7 @@
 
 		if (!keys.length) {
 			body.innerHTML = '<tr class="empty-row"><td colspan="4">' +
-				(Object.keys(seen).length
-					? 'Nothing matches that filter.'
-					: 'Nobody recorded yet. Play a match and every player shows up here.') +
+				(Object.keys(seen).length ? t('noMatch') : t('nobody')) +
 				'</td></tr>';
 			return 0;
 		}
@@ -1288,9 +1472,9 @@
 			var source = document.getElementById('addons-path');
 			var text = source ? source.textContent : '';
 			var done = function () {
-				copyPath.textContent = 'Copied';
+				copyPath.textContent = t('copied');
 				setTimeout(function () {
-					copyPath.textContent = 'Copy path';
+					copyPath.textContent = t('copyPath');
 				}, 1600);
 			};
 			try {
@@ -1328,7 +1512,7 @@
 			}
 			if (!data || typeof data !== 'object') {
 				if (info) {
-					info.textContent = 'That is not valid JSON.';
+					info.textContent = t('badJson');
 				}
 				return;
 			}
@@ -1349,10 +1533,27 @@
 					noteTotal = Object.keys(data.notes || {}).length;
 					metTotal = Object.keys(data.met || {}).length;
 				} catch (error) { }
-				info.textContent = 'Loaded ' + noteTotal + ' notes and ' + metTotal + ' players.';
+				info.textContent = t('loaded')
+					.replace('{n}', noteTotal)
+					.replace('{m}', metTotal);
 			}
 		});
 	}
+
+	// The switch is applied before the first poll so the page never flashes
+	// English at a Russian visitor.
+	var langButton = document.getElementById('lang');
+	if (langButton) {
+		langButton.addEventListener('click', function () {
+			lang = lang === 'ru' ? 'en' : 'ru';
+			try {
+				window.localStorage.setItem(LANG_KEY, lang);
+			} catch (error) { }
+			applyLang();
+		});
+	}
+
+	applyLang();
 
 	poll();
 })();
