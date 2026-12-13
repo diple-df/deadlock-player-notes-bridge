@@ -456,36 +456,6 @@
 		border-color: rgba(228, 213, 191, .6);
 	}
 
-	/* The manager block is guidance, not a second install button, so it reads
-	   as a quiet note under the download rather than competing with it. */
-	.manager {
-		margin-top: .9rem;
-		padding: .8rem .9rem;
-		background: var(--panel-soft);
-		border: 1px solid var(--line);
-		border-radius: 3px;
-	}
-
-	.manager h4 {
-		margin: 0 0 .35rem;
-		font-size: 12.5px;
-		font-weight: 600;
-		color: var(--bright);
-	}
-
-	.manager p {
-		margin: 0 0 .5rem;
-		font-size: 12px;
-		line-height: 1.5;
-		color: var(--dim);
-	}
-
-	.manager p code {
-		font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-		font-size: 11.5px;
-		color: var(--text);
-	}
-
 
 	.path {
 		display: flex;
@@ -690,19 +660,15 @@
 				<li>
 					<h3 data-t="step2Title">Download the mod file</h3>
 					<div class="downloads">
-						<a class="download" href="pak90_dir.vpk" download="pak90_dir.vpk">
+						<a class="download" href="Deadlock-Player-Notes.zip" download="Deadlock-Player-Notes.zip">
 							<svg aria-hidden="true"><use href="#i-download"/></svg>
 							<span>
-								<strong>pak90_dir.vpk</strong>
-								<em data-t="downloadNote">One file, nothing else to install</em>
+								<strong>Deadlock-Player-Notes.zip</strong>
+								<em data-t="downloadNote">The mod file, packed in a zip</em>
 							</span>
 						</a>
 					</div>
 
-					<div class="manager">
-						<h4 data-t="dmmTitle">Installing through Deadlock Mod Manager</h4>
-						<p data-t-html="dmmDrag">Open Deadlock Mod Manager and drag <code>pak90_dir.vpk</code> into its window. The manager copies the file into place itself, so you still never touch the addons folder. This works on every version.</p>
-					</div>
 				</li>
 				<li>
 					<h3 data-t="step3Title">Drop it into the addons folder</h3>
@@ -710,7 +676,7 @@
 						<code id="addons-path">C:\Program Files (x86)\Steam\steamapps\common\Deadlock\game\citadel\addons</code>
 						<button id="copy-path" data-t="copyPath">Copy path</button>
 					</div>
-					<p data-t-html="step3Body">Steam libraries on another drive use the same path under that drive. Keep the file name exactly as it is: the game only loads addons whose name starts with <code>pak</code>.</p>
+					<p data-t-html="step3Body">Unpack the zip first, then copy <code>pak90_dir.vpk</code> into the folder above. Steam libraries on another drive use the same path under that drive. Keep the file name exactly as it is: the game only loads addons whose name starts with <code>pak</code>.</p>
 				</li>
 				<li>
 					<h3 data-t="step4Title">Launch the game and open the escape menu</h3>
@@ -774,13 +740,11 @@
 			step1Title: 'Close Deadlock',
 			step1Body: 'The file cannot be replaced while the game is running.',
 			step2Title: 'Download the mod file',
-			downloadNote: 'One file, nothing else to install',
-			dmmTitle: 'Installing through Deadlock Mod Manager',
-			dmmDrag: 'Open Deadlock Mod Manager and drag <code>pak90_dir.vpk</code> into its window. The manager copies the file into place itself, so you still never touch the addons folder. This works on every version.',
+			downloadNote: 'The mod file, packed in a zip',
 			step3Title: 'Drop it into the addons folder',
 			copyPath: 'Copy path',
 			copied: 'Copied',
-			step3Body: 'Steam libraries on another drive use the same path under that drive. Keep the file name exactly as it is: the game only loads addons whose name starts with <code>pak</code>.',
+			step3Body: 'Unpack the zip first, then copy <code>pak90_dir.vpk</code> into the folder above. Steam libraries on another drive use the same path under that drive. Keep the file name exactly as it is: the game only loads addons whose name starts with <code>pak</code>.',
 			step4Title: 'Launch the game and open the escape menu',
 			step4Body: 'In a match, every player row on the right gets a small mark button next to the microphone icon.',
 			aftercareTitle: 'After installing',
@@ -827,13 +791,11 @@
 			step1Title: 'Закройте Deadlock',
 			step1Body: 'Файл нельзя заменить, пока игра запущена.',
 			step2Title: 'Скачайте файл мода',
-			downloadNote: 'Один файл, больше ничего ставить не нужно',
-			dmmTitle: 'Установка через Deadlock Mod Manager',
-			dmmDrag: 'Откройте Deadlock Mod Manager и перетащите <code>pak90_dir.vpk</code> в его окно. Менеджер сам скопирует файл на место, так что в папку addons заходить по-прежнему не нужно. Работает на любой версии.',
+			downloadNote: 'Файл мода в архиве',
 			step3Title: 'Положите файл в папку addons',
 			copyPath: 'Копировать путь',
 			copied: 'Скопировано',
-			step3Body: 'Библиотеки Steam на другом диске используют тот же путь на этом диске. Имя файла менять нельзя: игра загружает только аддоны, имя которых начинается с <code>pak</code>.',
+			step3Body: 'Сначала распакуйте архив, затем скопируйте <code>pak90_dir.vpk</code> в папку выше. Библиотеки Steam на другом диске используют тот же путь на этом диске. Имя файла менять нельзя: игра загружает только аддоны, имя которых начинается с <code>pak</code>.',
 			step4Title: 'Запустите игру и откройте меню паузы',
 			step4Body: 'В матче у каждой строки игрока справа появляется маленькая кнопка рядом со значком микрофона.',
 			aftercareTitle: 'После установки',

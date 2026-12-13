@@ -5,6 +5,7 @@
   "name": "Deadlock Player Notes",
   "description": "Personal marks and comments about the players you meet. Everything stays on your computer.",
   "gameId": "deadlock",
+  "iconUrl": "https://diple-df.github.io/deadlock-player-notes-bridge/icon.png",
   "homepageUrl": "https://diple-df.github.io/deadlock-player-notes-bridge/",
   "catalog": {
     "kind": "static",
@@ -13,7 +14,7 @@
   "networkOrigins": {
     "api": ["https://diple-df.github.io"],
     "downloads": ["https://diple-df.github.io"],
-    "media": []
+    "media": ["https://diple-df.github.io"]
   },
   "capabilities": {
     "search": "none",
