@@ -838,6 +838,88 @@
 			return { met: entry };
 		},
 
+		// Persona name -> Steam account id.
+		//
+		// The game itself exposes the account id in only one place in the whole
+		// installation (the post-game page script), so a note could only be
+		// keyed to Steam while a separate rank mod happened to be installed.
+		// deadlock-api.com publishes the same mapping and answers with
+		// Access-Control-Allow-Origin: *, so the page can look it up directly.
+		//
+		// Returns a promise; handle() waits for it. Names that cannot be found,
+		// or that match more than one account, are simply absent from the map
+		// and the caller keeps its name key for those.
+		resolve: function (args) {
+			var wanted = args && args.names ? args.names : [];
+			if (!wanted.length) {
+				return { map: {} };
+			}
+			var unique = [];
+			var seen = {};
+			for (var i = 0; i < wanted.length; i++) {
+				var raw = String(wanted[i] || '').trim();
+				if (!raw || seen[raw]) {
+					continue;
+				}
+				seen[raw] = true;
+				unique.push(raw);
+				if (unique.length >= 12) {
+					break;
+				}
+			}
+
+			function lookup(name) {
+				var url = 'https://api.deadlock-api.com/v1/players/steam-search'
+					+ '?search_query=' + encodeURIComponent(name) + '&limit=5';
+				return fetch(url, { method: 'GET' })
+					.then(function (response) {
+						if (!response.ok) {
+							return null;
+						}
+						return response.json();
+					})
+					.then(function (rows) {
+						if (!rows || !rows.length) {
+							return null;
+						}
+						var folded = name.toLowerCase();
+						var exact = null;
+						for (var j = 0; j < rows.length; j++) {
+							var personaname = String(rows[j].personaname || '');
+							if (personaname.toLowerCase() === folded) {
+								if (exact) {
+									// Two accounts share this name, so the name is
+									// not enough to identify a player.
+									return null;
+								}
+								exact = rows[j];
+							}
+						}
+						if (!exact) {
+							return null;
+						}
+						var id = exact.account_id;
+						if (typeof id !== 'number' || id <= 0) {
+							return null;
+						}
+						return id;
+					})
+					.catch(function () {
+						return null;
+					});
+			}
+
+			return Promise.all(unique.map(lookup)).then(function (ids) {
+				var map = {};
+				for (var k = 0; k < unique.length; k++) {
+					if (ids[k]) {
+						map[unique[k]] = ids[k];
+					}
+				}
+				return { map: map };
+			});
+		},
+
 		all: function () {
 			return { notes: notes(), met: met() };
 		},
@@ -921,7 +1003,19 @@
 				respond(id, 'err', null);
 				return;
 			}
-			respond(id, 'ok', op(body.a || {}));
+			var result = op(body.a || {});
+			// Some operations need the network (resolve asks the public API for
+			// a player's account id), so the reply may arrive later. Everything
+			// else answers immediately and takes the same path.
+			if (result && typeof result.then === 'function') {
+				result.then(function (value) {
+					respond(id, 'ok', value);
+				}, function () {
+					respond(id, 'err', null);
+				});
+				return;
+			}
+			respond(id, 'ok', result);
 		} catch (error) {
 			respond(id || '0', 'err', null);
 		}
