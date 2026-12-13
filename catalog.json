@@ -1,5 +1,5 @@
 {
-  "snapshotId": "f4a71db179dea9fa586f0ef0e500b37e",
+  "snapshotId": "7e09604a2ce5941eb2adcae3c59b0303",
   "items": [
     {
       "id": "deadlock-player-notes",
@@ -15,8 +15,8 @@
       "availability": "available",
       "updatedAt": "2026-12-13T00:00:00.000Z",
       "release": {
-        "id": "release-f4a71db179dea9fa",
-        "contentRevision": "f4a71db179dea9fa586f0ef0e500b37eba77223289a507cb8f8a4e5b0ae61cbe",
+        "id": "release-7e09604a2ce5941e",
+        "contentRevision": "7e09604a2ce5941eb2adcae3c59b03033ac3256368dd0c9fb14ee70b81d4e90f",
         "publishedAt": "2026-12-13T00:00:00.000Z",
         "artifacts": [
           {
@@ -26,9 +26,9 @@
             "download": {
               "url": "https://diple-df.github.io/deadlock-player-notes-bridge/Deadlock-Player-Notes.zip"
             },
-            "size": 36872,
+            "size": 36868,
             "hashes": {
-              "sha256": "f4a71db179dea9fa586f0ef0e500b37eba77223289a507cb8f8a4e5b0ae61cbe"
+              "sha256": "7e09604a2ce5941eb2adcae3c59b03033ac3256368dd0c9fb14ee70b81d4e90f"
             }
           }
         ],
